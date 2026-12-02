@@ -19,7 +19,7 @@ from google.auth.transport.requests import Request
 
 FROM_ADDR = "hebrewbookssystem@gmail.com"
 FROM_NAME = "קיידרואיד מתקינים"
-PANEL = "https://eliyahuhillel.github.io/kdroid-updates/panel/"
+PANEL = "https://kiydroid.pages.dev/panel/"
 
 sa = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
 PROJECT = sa["project_id"]
