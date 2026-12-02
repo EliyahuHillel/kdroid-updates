@@ -371,6 +371,9 @@ details.gd>div{padding:0 14px 12px;font-size:14px}details.gd ol{padding-inline-s
   .ins-stage{padding:18px}.ins-tools{grid-template-columns:1fr}
 }
 
+/* ---- live location */
+.livebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.livestat{font-size:13px;color:var(--on-variant)}.livestat.on{color:#b3261e;font-weight:600}.livestat.warn{color:var(--warn)}
 /* ---- installers page */
 .instpage{max-width:1000px;margin:0 auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .ip-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -756,7 +759,7 @@ async function load(){
   loading=false;
   // redraw only when something changed (or every 2 minutes, for "seen X minutes ago"), keeping the scroll position:
   // a redraw of the same data made the page jump
-  let sig=""; try{ sig=JSON.stringify([D.devices,D.reports,D.requests,D.messages,D.installers,D.config,D.secrets&&Object.keys(D.secrets)]); }catch(e){}
+  let sig=""; try{ sig=JSON.stringify([D.devices,D.reports,D.requests,D.messages,D.installers,D.config,D.secrets&&Object.keys(D.secrets)],(k,v)=>k==="liveUntil"?undefined:v); }catch(e){}
   const changed=sig!==lastSig||Date.now()-lastFull>120000;
   if(!draft&&!typing&&!fileBusy&&changed){ lastSig=sig; renderKeep(); } else renderTabs();
 }
@@ -1167,6 +1170,7 @@ function gemachCard(d){
     <button class="btn tonal" id="trackOn">${icon("pin")}הפעלת איתור במכשיר הזה</button></div></section>`;
   return `<section class="card ${lost?"lostcard":""}" id="gemCard"><div class="hd">${icon("pin")}<h2>${lost?"המכשיר במצב אבד":"מיקום המכשיר"}</h2>
       ${lost?'<span class="pill lostpill">אבד</span>':'<span class="pill active">איתור פעיל</span>'}</div><div class="bd">${oldNote}
+    <div class="livebar" id="liveBar">${liveBarHtml(d)}</div>
     <div id="locBox"><div class="empty">טוען מיקום…</div></div>
     ${lost?`<div class="lostmsgs">${(L.msgs||[]).slice().reverse().map(m=>`<div class="lm"><div>${esc(m.t)}</div><small>${when(m.at)}</small></div>`).join("")||'<div class="muted">עוד לא נשלחו הודעות.</div>'}</div>
       <div class="field" style="margin-top:12px"><label class="f" for="lostMsg">הודעה חדשה למסך הטלפון</label><textarea id="lostMsg" rows="2" maxlength="300" placeholder="למשל: מי שמצא, נא להתקשר. יש פרס למוצא."></textarea></div>
@@ -1210,11 +1214,76 @@ async function drawLoc(d,loc){
     const pts=hist.map(h=>[h[0],h[1]]);
     if(pts.length>1) L.polyline(pts,{color:"#006c51",weight:3,opacity:.55}).addTo(m);
     hist.slice(0,-1).forEach(h=>L.circleMarker([h[0],h[1]],{radius:3,color:"#006c51",weight:1,fillOpacity:.5}).addTo(m).bindTooltip(when(h[3])));
-    L.circle([loc.lat,loc.lng],{radius:Math.max(10,loc.acc||10),color:"#b3261e",weight:1,fillOpacity:.12}).addTo(m);
-    L.circleMarker([loc.lat,loc.lng],{radius:8,color:"#fff",weight:3,fillColor:"#b3261e",fillOpacity:1}).addTo(m).bindTooltip("המיקום האחרון: "+when(loc.at));
+    const ring=L.circle([loc.lat,loc.lng],{radius:Math.max(10,loc.acc||10),color:"#b3261e",weight:1,fillOpacity:.12}).addTo(m);
+    const dot=L.circleMarker([loc.lat,loc.lng],{radius:8,color:"#fff",weight:3,fillColor:"#b3261e",fillOpacity:1}).addTo(m).bindTooltip("המיקום האחרון: "+when(loc.at));
+    GM={L,map:m,ring,dot,line:null,id:d._id};
+    if(LIVE&&LIVE.id===d._id) liveDraw();
   }catch(e){ const mp=$("map"); if(mp) mp.outerHTML='<div class="note info">לא הצלחנו לטעון את המפה. אפשר לפתוח את המיקום בגוגל מפות.</div>'; }
 }
+// ---------------------------------------------------------------- live location (owner, tracked devices)
+// While the owner watches, the phone sends its location every second. The panel keeps asking (liveUntil, 3 minutes
+// ahead, renewed every minute while this page is open and visible); when the page closes, the phone stops by itself.
+let GM=null, LIVE=null;
+const LIVE_AHEAD=180000;
+function liveBarHtml(d){
+  const on=LIVE&&LIVE.id===d._id;
+  return `<button class="btn ${on?"danger":"fill"} sm" id="liveBtn">${on?"עצירת המיקום החי":icon("pin")+"מיקום חי"}</button>
+    <span class="livestat" id="liveStat">${on?(LIVE.msg||"ממתין לטלפון…"):"המיקום מתעדכן כל שנייה, כל עוד העמוד פתוח"}</span>`;
+}
+function liveStatus(t,cls){ if(LIVE){ LIVE.msg=t; } const el=$("liveStat"); if(el){ el.textContent=t; el.className="livestat"+(cls?" "+cls:""); } }
+async function liveStart(d){
+  LIVE={id:d._id,started:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
+  try{ await commit([{set:"devices/"+d._id,data:{liveUntil:Date.now()+LIVE_AHEAD},mask:["liveUntil"]}]); }
+  catch(e){ LIVE=null; toast("ההפעלה נכשלה"); return; }
+  LIVE.poll=setInterval(livePoll,2000); LIVE.ext=setInterval(liveExtend,60000);
+  const b=$("liveBar"); if(b){ b.innerHTML=liveBarHtml(d); bindLive(d); }
+  livePoll();
+}
+async function liveExtend(){
+  if(!LIVE||document.hidden||location.hash!=="#device/"+encodeURIComponent(LIVE.id)) return;
+  try{ await commit([{set:"devices/"+LIVE.id,data:{liveUntil:Date.now()+LIVE_AHEAD},mask:["liveUntil"]}]); }catch(e){}
+}
+function liveStop(tell){
+  if(!LIVE) return; const id=LIVE.id; clearInterval(LIVE.poll); clearInterval(LIVE.ext); LIVE=null;
+  if(tell) commit([{set:"devices/"+id,data:{liveUntil:0},mask:["liveUntil"]}]).catch(()=>{});
+  if(GM&&GM.line){ try{ GM.map.removeLayer(GM.line); }catch(e){} GM.line=null; }
+  const d=devById(id), b=$("liveBar"); if(b&&d){ b.innerHTML=liveBarHtml(d); bindLive(d); }
+}
+async function livePoll(){
+  if(!LIVE) return;
+  if(location.hash!=="#device/"+encodeURIComponent(LIVE.id)){ liveStop(false); return; } // left the page: the phone stops by itself
+  if(document.hidden) return;
+  let loc=null; try{ loc=await getDoc("locations/"+LIVE.id); }catch(e){ return; }
+  if(!LIVE) return;
+  const fresh=loc&&loc.live===true&&loc.liveAt>=LIVE.started-15000&&Date.now()-loc.liveAt<30000;
+  if(!fresh){
+    const w=Math.round((Date.now()-LIVE.started)/1000);
+    if(w>100) liveStatus("הטלפון עוד לא משדר. ייתכן שאין לו אינטרנט או קליטת מיקום, או שמותקנת בו גרסה ישנה (צריך 0.9.9.84 ומעלה).","warn");
+    else liveStatus(loc&&loc.live&&loc.liveAt?"החיבור לטלפון נקטע, ממתין…":"ממתין שהטלפון יתחיל לשדר (עד דקה)…");
+    return;
+  }
+  const p=[loc.lat,loc.lng], t=LIVE.trail, last=t[t.length-1];
+  if(!last||last[0]!==p[0]||last[1]!==p[1]){ t.push(p); if(t.length>1500) t.shift(); }
+  LIVE.loc=loc; locCache[LIVE.id]=Object.assign({},locCache[LIVE.id]||{},loc);
+  const sec=Math.max(0,Math.round((Date.now()-loc.liveAt)/1000));
+  liveStatus("● חי · עודכן לפני "+(sec<2?"שנייה":sec+" שניות")+(loc.speed>=0?" · "+loc.speed+" קמ\"ש":"")+" · דיוק "+(loc.acc||"?")+" מטר","on");
+  const li=document.querySelector("#locBox .locinfo span"); if(li) li.innerHTML=`<b>מיקום חי</b> · דיוק של כ-${loc.acc||"?"} מטר`;
+  const ga=document.querySelector("#locBox .locinfo a"); if(ga) ga.href="https://www.google.com/maps/search/?api=1&query="+loc.lat+","+loc.lng;
+  liveDraw();
+}
+function liveDraw(){
+  if(!LIVE||!LIVE.loc||!GM||GM.id!==LIVE.id||!$("map")) return;
+  const loc=LIVE.loc, p=[loc.lat,loc.lng];
+  try{
+    GM.dot.setLatLng(p); GM.ring.setLatLng(p); GM.ring.setRadius(Math.max(5,loc.acc||5));
+    if(!GM.line) GM.line=GM.L.polyline(LIVE.trail,{color:"#b3261e",weight:4,opacity:.8}).addTo(GM.map); else GM.line.setLatLngs(LIVE.trail);
+    if(!GM.map.getBounds().pad(-0.2).contains(p)) GM.map.panTo(p);
+  }catch(e){}
+}
+function bindLive(d){ const b=$("liveBtn"); if(b) b.onclick=()=>{ if(LIVE&&LIVE.id===d._id) liveStop(true); else { if(LIVE) liveStop(true); liveStart(d); } }; }
+
 function bindGemach(d){
+  bindLive(d);
   const id=d._id, ownName=D.config.ownerName||"", ownPhone=D.config.ownerPhone||"";
   const setLost=async L=>{ await commit([{set:"devices/"+id,data:{lost:JSON.stringify(L)},mask:["lost"]},audit(id,L.on?"lost_on":"lost_off",L.on?"":"")]); load(); };
   if($("trackOn")) $("trackOn").onclick=()=>confirmDlg("הפעלת איתור במכשיר","המכשיר ישלח את המיקום שלו כל 30 דקות, ותוכל לסמן אותו כאבד. מכשיר שלא הותקן מקובץ גמ\"ח לא הציג למשתמש הסבר על כך בנעילה, לכן הפעל רק במכשיר של הגמ\"ח ויידע את השואל.","הפעלת איתור",async()=>{
