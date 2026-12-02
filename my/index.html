@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>האזור האישי · קיידרואיד</title>
+<meta name="description" content="המכשירים שלך בקיידרואיד: מצב, מיקום, נעילה וזמני נעילה">
+<link rel="icon" href="../panel/icon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --primary:#006C51; --on-primary:#fff; --primary-c:#83F8CD; --on-primary-c:#002116;
+  --secondary-c:#CEE9DB; --on-secondary-c:#082017;
+  --error:#BA1A1A; --error-c:#FFDAD6; --on-error-c:#410002;
+  --bg:#F4F6F2; --surface:#FBFDF9; --surface-hi:#EFF1EE; --on:#191C1A; --on-variant:#404944;
+  --outline:#707974; --outline-v:#BFC9C2; --warn:#8A5100; --warn-c:#FFDDB8;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.05);
+  --font:'Noto Sans Hebrew',system-ui,'Segoe UI',Arial,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --primary:#66DBB2; --on-primary:#003829; --primary-c:#00513C; --on-primary-c:#83F8CD;
+  --secondary-c:#354C42; --on-secondary-c:#CEE9DB; --error:#FFB4AB; --error-c:#93000A; --on-error-c:#FFDAD6;
+  --bg:#111412; --surface:#191C1A; --surface-hi:#232624; --on:#E1E3E0; --on-variant:#BFC9C2;
+  --outline:#89938D; --outline-v:#404944; --warn:#FFB86E; --warn-c:#4A2800; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--on);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--primary)}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header.top img{width:40px;height:40px;border-radius:12px}
+header.top b{font-size:19px}header.top .muted{display:block;font-size:13px}
+header.top .sp{flex:1}
+.muted{color:var(--on-variant)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:default}
+.fill{background:var(--primary);color:var(--on-primary)}.tonal{background:var(--secondary-c);color:var(--on-secondary-c)}
+.out{background:none;border:1px solid var(--outline);color:var(--primary)}.text{background:none;color:var(--primary);padding:0 10px}
+.danger{background:var(--error);color:#fff}.sm{min-height:34px;padding:0 12px;font-size:13.5px}
+.card{background:var(--surface);border:1px solid var(--outline-v);border-radius:20px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.card>.hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--outline-v);flex-wrap:wrap}
+.card>.hd h2{font-size:18px;margin:0}.card>.bd{padding:16px 18px}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--secondary-c);color:var(--on-secondary-c);flex:none}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--surface-hi);color:var(--on-variant)}
+.pill.ok{background:var(--primary-c);color:var(--on-primary-c)}.pill.warn{background:var(--warn-c);color:var(--warn)}.pill.err{background:var(--error-c);color:var(--on-error-c)}
+.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--outline-v);overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:12px 12px;font-weight:600;font-size:14px;color:var(--on-variant);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--primary);border-bottom-color:var(--primary)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0}.kv dt{color:var(--on-variant)}.kv dd{margin:0}
+.note{padding:12px 14px;border-radius:14px;background:var(--surface-hi);font-size:14px;margin:0 0 12px}
+.note.ok{background:var(--primary-c);color:var(--on-primary-c)}.note.warn{background:var(--warn-c);color:var(--warn)}.note.err{background:var(--error-c);color:var(--on-error-c)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:3px 10px;border-radius:999px;background:var(--surface-hi);font-size:13px}
+.map{height:300px;border-radius:14px;border:1px solid var(--outline-v);margin:6px 0 10px;background:var(--surface-hi)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{margin-bottom:12px}.field label{display:block;font-size:13px;font-weight:600;color:var(--on-variant);margin-bottom:4px}
+.field input,.field textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--outline-v);background:var(--surface)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.msgs{display:grid;gap:6px;margin:8px 0 12px}.msg{padding:10px 12px;border-radius:12px;background:var(--surface-hi)}.msg small{display:block;color:var(--on-variant);font-size:12px}
+.livestat{font-size:13.5px;color:var(--on-variant)}.livestat.on{color:#b3261e;font-weight:600}.livestat.warn{color:var(--warn)}
+.login{max-width:420px;margin:12vh auto 0;text-align:center}
+.login img{width:72px;height:72px;border-radius:20px}.login h1{font-size:26px;margin:14px 0 6px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:12px 22px;border-radius:999px;border:1px solid var(--outline-v);background:var(--surface);font-weight:600;cursor:pointer;font-size:15px}
+.gbtn svg{width:20px;height:20px}
+.empty{text-align:center;padding:40px 16px;color:var(--on-variant)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2e312f;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw}
+dialog{border:0;border-radius:20px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--surface);color:var(--on)}
+dialog::backdrop{background:rgba(0,0,0,.4)}dialog h3{margin:0 0 8px}
+</style>
+</head>
+<body>
+<div id="loginView" class="login wrap" hidden>
+  <img src="../panel/icon.webp" alt="">
+  <h1>האזור האישי</h1>
+  <p class="muted">כאן רואים את המכשירים שקיידרואיד מותקן בהם: מצב, מיקום, נעילה וזמני נעילה. נכנסים עם חשבון Google של המייל שנמסר בהתקנה.</p>
+  <button class="gbtn" id="gLogin"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
+  <p class="muted" id="loginErr" style="margin-top:14px"></p>
+</div>
+<div id="appView" class="wrap" hidden>
+  <header class="top"><img src="../panel/icon.webp" alt=""><div><b>האזור האישי</b><span class="muted" id="who"></span></div><span class="sp"></span><button class="btn text sm" id="logout">יציאה</button></header>
+  <div id="list"><div class="empty">טוען…</div></div>
+</div>
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+<div id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {apiKey:"AIzaSyBmdgQkWz5wl7eL23Mgwc5m0X856L1t2NI",authDomain:"kiydroid.firebaseapp.com",projectId:"kiydroid",
+  storageBucket:"kiydroid.firebasestorage.app",messagingSenderId:"303401885325",appId:"1:303401885325:web:5be1b385c598384d5a4cc4"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const DOCS="projects/kiydroid/databases/(default)/documents", FS="https://firestore.googleapis.com/v1/"+DOCS;
+const RAW="https://raw.githubusercontent.com/EliyahuHillel/kdroid-updates/main/";
+const MODE_NAME={KosherMode:"מסלול כשר",NavigationMode:"מסלול ניווט",NavigationMailMode:"מסלול ניווט ומייל"};
+const SETTINGS=[["app_installation_block","התקנת אפליקציות חסומה"],["app_uninstall_block","הסרת אפליקציות חסומה"],["hide_store_icon","חנות האפליקציות מוסתרת"],
+  ["call_block","שיחות יוצאות חסומות"],["message_block","הודעות חסומות"],["wifi_block","וויפי חסום"],["bluetooth_sharing_block","העברת קבצים בבלוטות חסומה"],
+  ["usb_sharing_block","העברת קבצים ב-USB חסומה"],["external_storage_block","אחסון חיצוני חסום"],["disable_sensible_apps","אפליקציות רגישות מושבתות"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parse=s=>{ try{ return JSON.parse(s||"null"); }catch(e){ return null; } };
+const I={phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',pin:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',shield:'<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'};
+const icon=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>';
+function ago(ms){ if(!ms) return "עוד לא התחבר"; const m=Math.round((Date.now()-ms)/60000); if(m<2) return "עכשיו"; if(m<60) return "לפני "+m+" דקות";
+  const h=Math.round(m/60); if(h<24) return h===1?"לפני שעה":h===2?"לפני שעתיים":"לפני "+h+" שעות"; const d=Math.round(h/24); return d===1?"אתמול":d===2?"לפני יומיים":"לפני "+d+" ימים"; }
+const when=ms=>ms?new Date(Number(ms)).toLocaleString("he-IL",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+function toast(s){ const t=$("toast"); t.textContent=s; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,3500); }
+function vcmp(a,b){ const x=String(a||"").split("."),y=String(b||"").split("."); for(let i=0;i<Math.max(x.length,y.length);i++){ const p=+x[i]||0,q=+y[i]||0; if(p!==q) return p<q?-1:1; } return 0; }
+
+// ---- Firestore REST (plain requests: works behind filtering)
+function val(v){ if(!v) return null; if("stringValue" in v) return v.stringValue; if("integerValue" in v) return Number(v.integerValue);
+  if("doubleValue" in v) return v.doubleValue; if("booleanValue" in v) return v.booleanValue; return null; }
+const decode=d=>{ const o={_id:decodeURIComponent(d.name.split("/").pop())}; for(const k in (d.fields||{})) o[k]=val(d.fields[k]); return o; };
+function encode(o){ const f={}; for(const k in o){ const v=o[k]; if(typeof v==="boolean") f[k]={booleanValue:v}; else if(typeof v==="number") f[k]={integerValue:String(Math.round(v))}; else f[k]={stringValue:String(v==null?"":v)}; } return f; }
+async function req(method,url,body){ const r=await fetch(url,{method,headers:{Authorization:"Bearer "+await auth.currentUser.getIdToken(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({})); if(!r.ok){ const e=new Error((j.error&&j.error.message)||("http "+r.status)); e.code=r.status; throw e; } return j; }
+async function getDoc(p){ try{ return decode(await req("GET",FS+"/"+p)); }catch(e){ if(e.code===404||e.code===403) return null; throw e; } }
+async function myDevices(email){ const j=await req("POST",FS+":runQuery",{structuredQuery:{from:[{collectionId:"devices"}],where:{fieldFilter:{field:{fieldPath:"ownerEmail"},op:"EQUAL",value:{stringValue:email}}},limit:100}});
+  return j.filter(x=>x.document).map(x=>decode(x.document)); }
+async function setFields(id,data){ await req("POST",FS+":commit",{writes:[{update:{name:DOCS+"/devices/"+id,fields:encode(data)},updateMask:{fieldPaths:Object.keys(data)},currentDocument:{exists:true}}]}); }
+
+// ---- sign-in
+const OWNER_EMAIL="7152207@gmail.com";
+$("gLogin").onclick=async()=>{ $("loginErr").textContent="";
+  try{ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"}); await auth.signInWithPopup(p); }
+  catch(e){ $("loginErr").textContent=e&&e.code==="auth/popup-blocked"?"הדפדפן חסם את חלון הכניסה. אפשרו חלונות קופצים לאתר ונסו שוב."
+    :e&&e.code==="auth/popup-closed-by-user"?"":e&&e.code==="auth/unauthorized-domain"?"הכניסה עם Google עוד לא הופעלה לכתובת הזו. פנו למנהל המערכת."
+    :"הכניסה נכשלה. נסו שוב."; } };
+$("logout").onclick=()=>auth.signOut();
+let ME=null, DEV=[], REP={}, LOC={}, LATEST="", tab={}, pollT=null;
+auth.onAuthStateChanged(async u=>{
+  clearInterval(pollT); liveStop(false);
+  if(!u||!u.providerData.some(p=>p.providerId==="google.com")){ if(u) await auth.signOut(); $("loginView").hidden=false; $("appView").hidden=true; return; }
+  ME={email:String(u.email||"").toLowerCase(),name:u.displayName||""};
+  $("loginView").hidden=true; $("appView").hidden=false; $("who").textContent=u.email;
+  fetch("../api.json?t="+Date.now()).then(r=>r.json()).catch(()=>fetch(RAW+"api.json?t="+Date.now()).then(r=>r.json())).then(j=>{ LATEST=j.version||""; render(); }).catch(()=>{});
+  await load(); pollT=setInterval(()=>{ if(!document.hidden&&!$("dlg").open) load(); },60000);
+});
+
+async function load(){
+  try{
+    DEV=(await myDevices(ME.email)).filter(d=>d.status).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    await Promise.all(DEV.map(async d=>{ REP[d._id]=await getDoc("reports/"+d._id).catch(()=>null); if(d.track) LOC[d._id]=await getDoc("locations/"+d._id).catch(()=>null); }));
+  }catch(e){ console.error(e); $("list").innerHTML='<div class="empty">לא הצלחנו לטעון את המכשירים. נסו לרענן.</div>'; return; }
+  render();
+}
+
+function render(){
+  const L=$("list"); if(!ME) return;
+  if(!DEV.length){ L.innerHTML=`<div class="card"><div class="bd"><div class="empty">אין מכשירים רשומים על <b dir="ltr">${esc(ME.email)}</b>.<br><br>
+    אם קיידרואיד מותקן אצלך, בקשו מהמתקין לבדוק שזה המייל שנמסר בהתקנה.${ME.email===OWNER_EMAIL?'<br><br>זה חשבון מנהל המערכת: ניהול מלא נמצא <a href="../panel/">בפאנל</a>.':""}</div></div></div>`; return; }
+  L.innerHTML=DEV.map(card).join(""); DEV.forEach(bind);
+}
+function stateOf(d){ return parse((REP[d._id]||{}).state)||{}; }
+function card(d){
+  const st=stateOf(d), t=tab[d._id]||"status", lost=parse(d.lost)||{}, sch=parse(d.schedule)||{};
+  const pill=d.status==="released"?'<span class="pill">שוחרר</span>':lost.on?'<span class="pill err">נעול: אבד</span>':schLocked(sch)?'<span class="pill warn">נעול לפי זמנים</span>':d.status==="active"?'<span class="pill ok">מוגן</span>':'<span class="pill warn">ממתין</span>';
+  const tabs=[["status","מצב"],["loc","מיקום"],["lock","נעילה והודעות"],["sched","זמני נעילה"]];
+  return `<section class="card" id="c_${esc(d._id)}"><div class="hd"><span class="av">${icon("phone")}</span><div style="flex:1;min-width:0"><h2>${esc(d.name||"המכשיר שלי")}</h2>
+      <div class="muted" style="font-size:13px">${esc(d.model||"")}${d.model?" · ":""}נראה לאחרונה ${ago((REP[d._id]||{}).updatedAt)}</div></div>${pill}</div>
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="${k===t?"on":""}" data-tab="${k}" data-id="${esc(d._id)}">${l}</button>`).join("")}</div>
+    <div class="bd">${t==="status"?statusTab(d,st):t==="loc"?locTab(d):t==="lock"?lockTab(d,lost):schedTab(d,sch)}</div></section>`;
+}
+function statusTab(d,st){
+  const v=st.appVersion||d.appVersion||"", newer=LATEST&&v&&vcmp(v,LATEST)<0, set=st.settings||(parse(d.policy)||{}).settings||{}, mode=st.filter_mode||(parse(d.policy)||{}).filter_mode;
+  const on=SETTINGS.filter(([k])=>set[k]);
+  return `<dl class="kv"><dt>מסלול</dt><dd><b>${esc(MODE_NAME[mode]||"—")}</b></dd>
+      <dt>הגבלות</dt><dd>${on.length?`<div class="chips">${on.map(([,l])=>`<span class="chip">${l}</span>`).join("")}</div>`:"אין"}</dd>
+      <dt>גרסה</dt><dd><span class="num">${esc(v||"—")}</span> ${newer?`<span class="pill warn">יש גרסה חדשה: ${esc(LATEST)}</span>`:v?'<span class="pill ok">מעודכן</span>':""}</dd>
+      <dt>מתקין</dt><dd>${esc(d.installerName||"מוקד קיידרואיד")}${d.installerPhone?` · <span dir="ltr">${esc(d.installerPhone)}</span>`:""}</dd></dl>
+    ${newer?'<p class="muted" style="font-size:13px;margin:12px 0 0">הגרסה החדשה מתעדכנת לבד כשיש לטלפון אינטרנט. אפשר גם בטלפון: קיידרואיד ← תפריט ← כלים ← בדוק עדכונים.</p>':""}
+    <p class="muted" style="font-size:13px;margin:12px 0 0">שינוי מסלול או הגבלות נעשה רק דרך המתקין.</p>`;
+}
+function locTab(d){
+  if(!d.track) return `<p style="margin-top:0">שיתוף המיקום כבוי במכשיר הזה.</p>
+    <p class="muted" style="font-size:13.5px">כשמפעילים, המכשיר שולח את המיקום שלו כל 30 דקות, ואפשר לראות אותו גם בזמן אמת. בטלפון תופיע הודעה קבועה שהמיקום משותף, כדי שמי שמחזיק אותו יידע.</p>
+    <button class="btn fill" data-act="trackOn">${icon("pin")}הפעלת שיתוף מיקום</button>`;
+  const loc=LOC[d._id], on=LIVE&&LIVE.id===d._id;
+  return `<div class="row" style="margin-bottom:6px"><button class="btn ${on?"danger":"fill"} sm" data-act="live">${on?"עצירת המיקום החי":icon("pin")+"מיקום חי"}</button>
+      <span class="livestat" id="ls_${esc(d._id)}">${on?esc(LIVE.msg||""):"כל 3 שניות, עד 10 דקות ביום, כל עוד העמוד פתוח"}</span></div>
+    ${loc&&loc.lat!=null?`<div class="map" id="map_${esc(d._id)}"></div>
+      <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:13.5px" id="li_${esc(d._id)}">עודכן <b>${ago(loc.at)}</b> · דיוק של כ-${loc.acc||"?"} מטר${loc.battery>=0?` · סוללה <span dir="ltr">${loc.battery}%</span>`:""}</span>
+        <a class="btn tonal sm" target="_blank" rel="noopener" id="gm_${esc(d._id)}" href="https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}">פתיחה בגוגל מפות</a></div>`
+      :'<div class="note">עוד לא התקבל מיקום. המכשיר ישלח אותו בחיבור הבא שלו, תוך 15 דקות לכל היותר.</div>'}
+    <div style="margin-top:12px"><button class="btn text sm" data-act="trackOff">כיבוי שיתוף המיקום</button></div>`;
+}
+function lockTab(d,lost){
+  if(!lost.on) return `<p style="margin-top:0">אם המכשיר אבד או נגנב: נועלים אותו מכאן. הטלפון יינעל על מסך אחד עם ההודעות שלכם, כפתור התקשרות אליכם ומספרי חירום, עד שתשחררו.</p>
+    <button class="btn danger" data-act="lostOn">${icon("lock")}נעילת המכשיר</button>
+    <p class="muted" style="font-size:13px">הנעילה מגיעה לטלפון בחיבור הבא שלו, תוך 15 דקות לכל היותר.</p>`;
+  return `<div class="note err">המכשיר נעול מאז ${when(lost.at)}.</div>
+    <div class="msgs">${(lost.msgs||[]).slice().reverse().map(m=>`<div class="msg">${esc(m.t)}<small>${when(m.at)}</small></div>`).join("")||'<div class="muted">עוד לא נשלחו הודעות.</div>'}</div>
+    <div class="field"><label for="lm_${esc(d._id)}">הודעה חדשה למסך הטלפון</label><textarea id="lm_${esc(d._id)}" rows="2" maxlength="300" placeholder="למשל: מי שמצא, נא להתקשר. יש פרס למוצא."></textarea></div>
+    <div class="row"><button class="btn fill sm" data-act="msg">שליחת ההודעה</button><span style="flex:1"></span><button class="btn out sm" data-act="lostOff">המכשיר נמצא: שחרור הנעילה</button></div>`;
+}
+const schLocked=s=>{ if(!s||!s.on) return false; const n=Date.now(); return (s.from&&n<s.from)||(s.until&&n>=s.until); };
+const dtl=ms=>{ if(!ms) return ""; const d=new Date(ms); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+function schedTab(d,s){
+  return `<p style="margin-top:0">קובעים מתי מותר להשתמש במכשיר. מחוץ לזמנים האלה הטלפון ננעל לבד, גם בלי אינטרנט, ונפתח שוב בזמן שקבעתם. מתאים לגמ"חים: פותחים מעכשיו ועד סוף תקופת ההשאלה.</p>
+    ${s.on?`<div class="note ${schLocked(s)?"warn":"ok"}">${schLocked(s)?"המכשיר נעול עכשיו לפי הזמנים.":"המכשיר פתוח עכשיו."} ${s.from?"פתוח מ-"+when(s.from)+" ":""}${s.until?"עד "+when(s.until):""}</div>`:""}
+    <div class="grid2"><div class="field"><label for="sf_${esc(d._id)}">פתוח מ (ריק: מעכשיו)</label><input type="datetime-local" id="sf_${esc(d._id)}" value="${dtl(s.on?s.from:0)}"></div>
+      <div class="field"><label for="su_${esc(d._id)}">ועד</label><input type="datetime-local" id="su_${esc(d._id)}" value="${dtl(s.on?s.until:0)}"></div></div>
+    <div class="grid2"><div class="field"><label for="sn_${esc(d._id)}">שם שיוצג בנעילה</label><input id="sn_${esc(d._id)}" value="${esc(s.name||ME.name||"")}"></div>
+      <div class="field"><label for="sp_${esc(d._id)}">טלפון להתקשרות</label><input id="sp_${esc(d._id)}" type="tel" dir="ltr" value="${esc(s.phone||"")}"></div></div>
+    <div class="field"><label for="sm_${esc(d._id)}">הודעה על מסך הנעילה</label><textarea id="sm_${esc(d._id)}" rows="2" maxlength="300">${esc(s.msg||"תקופת השימוש במכשיר הסתיימה. נא להחזיר אותו. תודה!")}</textarea></div>
+    <div class="row"><button class="btn fill sm" data-act="schedSave">שמירת הזמנים</button>${s.on?'<button class="btn text sm" data-act="schedOff">ביטול זמני הנעילה</button>':""}</div>
+    <p class="muted" style="font-size:13px">השינוי מגיע לטלפון בחיבור הבא שלו, תוך 15 דקות לכל היותר. מאותו רגע הוא שומר את הזמנים בעצמו.</p>`;
+}
+
+function bind(d){
+  const c=$("c_"+d._id); if(!c) return;
+  c.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ tab[d._id]=b.dataset.tab; render(); });
+  c.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>act(d,b.dataset.act,b));
+  if((tab[d._id]||"status")==="loc"&&d.track) drawMap(d);
+}
+function confirmDlg(title,text,okLabel,fn,danger){
+  const dlg=$("dlg"); $("dlgIn").innerHTML=`<h3>${title}</h3><p class="muted">${text}</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn text" id="dNo">ביטול</button><button class="btn ${danger?"danger":"fill"}" id="dOk">${okLabel}</button></div>`;
+  $("dNo").onclick=()=>dlg.close(); $("dOk").onclick=async()=>{ $("dOk").disabled=true; try{ await fn(); dlg.close(); await load(); }catch(e){ console.error(e); toast("הפעולה נכשלה"); $("dOk").disabled=false; } }; dlg.showModal();
+}
+async function act(d,a,b){
+  const id=d._id, lost=parse(d.lost)||{};
+  if(a==="trackOn") return confirmDlg("הפעלת שיתוף מיקום","המכשיר ישלח את המיקום שלו כל 30 דקות, ותוכלו לראות אותו גם בזמן אמת. בטלפון תופיע הודעה קבועה שהמיקום משותף.","הפעלה",()=>setFields(id,{track:true}));
+  if(a==="trackOff") return confirmDlg("כיבוי שיתוף המיקום","המכשיר יפסיק לשלוח את המיקום שלו.","כיבוי",()=>setFields(id,{track:false}));
+  if(a==="live") return LIVE&&LIVE.id===id?liveStop(true):liveStart(d);
+  if(a==="lostOn"){ const dlg=$("dlg");
+    $("dlgIn").innerHTML=`<h3>נעילת המכשיר</h3><p class="muted">הטלפון יינעל על מסך אחד: ההודעות שלכם, כפתור התקשרות אליכם ומספרי חירום. שום דבר אחר לא ייפתח עד שתשחררו.</p>
+      <div class="field"><label for="lN">שם שיוצג</label><input id="lN" value="${esc(ME.name||"")}"></div>
+      <div class="field"><label for="lP">טלפון להתקשרות</label><input id="lP" type="tel" dir="ltr"></div>
+      <div class="field"><label for="lM">הודעה על המסך</label><textarea id="lM" rows="2" maxlength="300">מכשיר זה אבד. מי שמצא, נא להתקשר ולהחזיר. תודה!</textarea></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn text" id="dNo">ביטול</button><button class="btn danger" id="dOk">נעילת הטלפון</button></div>`;
+    $("dNo").onclick=()=>dlg.close();
+    $("dOk").onclick=async()=>{ const t=$("lM").value.trim(); $("dOk").disabled=true;
+      try{ await setFields(id,{lost:JSON.stringify({on:true,name:$("lN").value.trim(),phone:$("lP").value.trim(),msgs:t?[{t,at:Date.now()}]:[],at:Date.now()})}); dlg.close(); toast("המכשיר יינעל בחיבור הבא שלו"); load(); }
+      catch(e){ toast("הנעילה נכשלה"); $("dOk").disabled=false; } };
+    return dlg.showModal(); }
+  if(a==="msg"){ const t=$("lm_"+id).value.trim(); if(!t) return; b.disabled=true;
+    try{ lost.msgs=(lost.msgs||[]).concat([{t,at:Date.now()}]).slice(-30); await setFields(id,{lost:JSON.stringify(lost)}); toast("ההודעה תופיע בטלפון תוך דקה"); load(); }catch(e){ toast("השליחה נכשלה"); b.disabled=false; } return; }
+  if(a==="lostOff") return confirmDlg("שחרור הנעילה","הטלפון יחזור לעבוד כרגיל בחיבור הבא שלו, תוך דקה.","שחרור",()=>setFields(id,{lost:JSON.stringify(Object.assign({},lost,{on:false}))}));
+  if(a==="schedSave"){
+    const f=$("sf_"+id).value?new Date($("sf_"+id).value).getTime():0, u=$("su_"+id).value?new Date($("su_"+id).value).getTime():0;
+    if(!u){ toast("בחרו עד מתי המכשיר פתוח"); return; }
+    if(f&&u<=f){ toast("זמן הסיום צריך להיות אחרי זמן הפתיחה"); return; }
+    const s={on:true,from:f||0,until:u,name:$("sn_"+id).value.trim(),phone:$("sp_"+id).value.trim(),msg:$("sm_"+id).value.trim(),at:Date.now()};
+    b.disabled=true; try{ await setFields(id,{schedule:JSON.stringify(s)}); toast("הזמנים נשמרו"); load(); }catch(e){ toast("השמירה נכשלה"); b.disabled=false; } return; }
+  if(a==="schedOff") return confirmDlg("ביטול זמני הנעילה","המכשיר יהיה פתוח בלי הגבלת זמן.","ביטול הזמנים",()=>setFields(id,{schedule:JSON.stringify({on:false,at:Date.now()})}));
+}
+
+// ---- map and live location
+let leafletP=null, MAPS={}, LIVE=null;
+function loadLeaflet(){ return leafletP||(leafletP=new Promise((ok,no)=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l);
+  const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; s.onload=()=>ok(window.L); s.onerror=no; document.head.appendChild(s); })); }
+async function drawMap(d){
+  const loc=LOC[d._id]; if(!loc||loc.lat==null) return;
+  try{ const L=await loadLeaflet(), el=$("map_"+d._id); if(!el) return;
+    const m=L.map(el).setView([loc.lat,loc.lng],15); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+    const hist=parse(loc.hist)||[]; if(hist.length>1) L.polyline(hist.map(h=>[h[0],h[1]]),{color:"#006c51",weight:3,opacity:.5}).addTo(m);
+    const ring=L.circle([loc.lat,loc.lng],{radius:Math.max(10,loc.acc||10),color:"#b3261e",weight:1,fillOpacity:.12}).addTo(m);
+    const dot=L.circleMarker([loc.lat,loc.lng],{radius:8,color:"#fff",weight:3,fillColor:"#b3261e",fillOpacity:1}).addTo(m);
+    MAPS[d._id]={L,m,ring,dot,line:null}; if(LIVE&&LIVE.id===d._id) liveDraw();
+  }catch(e){ const el=$("map_"+d._id); if(el) el.outerHTML='<div class="note">לא הצלחנו לטעון את המפה. אפשר לפתוח את המיקום בגוגל מפות.</div>'; }
+}
+const AHEAD=150000;
+async function liveStart(d){
+  LIVE={id:d._id,started:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
+  try{ await setFields(d._id,{liveUntil:Date.now()+AHEAD,liveBy:"user"}); }catch(e){ LIVE=null; toast("ההפעלה נכשלה"); return; }
+  LIVE.poll=setInterval(livePoll,3000); LIVE.ext=setInterval(()=>{ if(LIVE&&!document.hidden) setFields(LIVE.id,{liveUntil:Date.now()+AHEAD,liveBy:"user"}).catch(()=>{}); },60000);
+  render();
+}
+function liveStop(tell){ if(!LIVE) return; const id=LIVE.id; clearInterval(LIVE.poll); clearInterval(LIVE.ext); LIVE=null; if(tell) setFields(id,{liveUntil:0,liveBy:"user"}).catch(()=>{}); render(); }
+function liveMsg(t,cls){ if(LIVE) LIVE.msg=t; const el=$("ls_"+(LIVE?LIVE.id:"")); if(el){ el.textContent=t; el.className="livestat"+(cls?" "+cls:""); } }
+async function livePoll(){
+  if(!LIVE||document.hidden) return; const loc=await getDoc("locations/"+LIVE.id).catch(()=>null); if(!LIVE) return;
+  const today=new Date().toISOString().slice(0,10).replace(/-/g,"");
+  if(loc&&loc.liveLimit===today&&!loc.live){ liveMsg("הגעתם למגבלת המיקום החי להיום (10 דקות). המיקום הרגיל ממשיך כל 30 דקות.","warn"); clearInterval(LIVE.poll); clearInterval(LIVE.ext); return; }
+  const fresh=loc&&loc.live===true&&loc.liveAt>=LIVE.started-15000&&Date.now()-loc.liveAt<30000;
+  if(!fresh){ const w=(Date.now()-LIVE.started)/1000; liveMsg(w>100?"הטלפון עוד לא משדר. ייתכן שאין לו אינטרנט או קליטת מיקום, או שהוא צריך עדכון לגרסה 0.9.9.85.":"ממתין שהטלפון יתחיל לשדר (עד דקה)…",w>100?"warn":""); return; }
+  LOC[LIVE.id]=Object.assign({},LOC[LIVE.id]||{},loc); LIVE.loc=loc;
+  const p=[loc.lat,loc.lng], t=LIVE.trail, last=t[t.length-1]; if(!last||last[0]!==p[0]||last[1]!==p[1]){ t.push(p); if(t.length>800) t.shift(); }
+  const s=Math.max(0,Math.round((Date.now()-loc.liveAt)/1000));
+  liveMsg("● חי · עודכן לפני "+(s<2?"שנייה":s+" שניות")+(loc.speed>=0?" · "+loc.speed+' קמ"ש':""),"on");
+  const li=$("li_"+LIVE.id); if(li) li.innerHTML=`<b>מיקום חי</b> · דיוק של כ-${loc.acc||"?"} מטר`;
+  const gm=$("gm_"+LIVE.id); if(gm) gm.href="https://www.google.com/maps/search/?api=1&query="+loc.lat+","+loc.lng;
+  if(!$("map_"+LIVE.id)&&(tab[LIVE.id]==="loc")) render(); else liveDraw();
+}
+function liveDraw(){ const M=LIVE&&MAPS[LIVE.id]; if(!M||!LIVE.loc||!$("map_"+LIVE.id)) return; const p=[LIVE.loc.lat,LIVE.loc.lng];
+  try{ M.dot.setLatLng(p); M.ring.setLatLng(p); M.ring.setRadius(Math.max(5,LIVE.loc.acc||5));
+    if(!M.line) M.line=M.L.polyline(LIVE.trail,{color:"#b3261e",weight:4,opacity:.8}).addTo(M.m); else M.line.setLatLngs(LIVE.trail);
+    if(!M.m.getBounds().pad(-0.2).contains(p)) M.m.panTo(p); }catch(e){} }
+</script>
+</body>
+</html>

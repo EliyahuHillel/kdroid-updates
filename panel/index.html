@@ -747,7 +747,7 @@ async function load(){
     if(own){
       const [msgs,insts,pub,prof]=await Promise.all([listAll("messages"),listAll("installers"),getDoc("config/public"),getDoc("config/ownerProfile")]);
       D.messages=msgs.sort((a,b)=>b.createdAt-a.createdAt); D.installers=insts; D.config=pub||{}; D.ownerProfile=prof?parse(prof.json):null;
-      backfillCodeProfiles(); ensureReleasePool(); ensurePublicStock(); loadPublicLog();
+      backfillCodeProfiles(); backfillOwnerEmails(); ensureReleasePool(); ensurePublicStock(); loadPublicLog();
     }
     else{
       D.config=(await getDoc("config/public").catch(()=>null))||{};
@@ -778,6 +778,16 @@ function renderKeep(){
 
 /** installers who saved a default profile before installing phones could read it: copy it onto their code, once */
 let backfilled=false;
+/** the personal area matches devices by a lower-case copy of the e-mail given at install (older devices lack it) */
+let ownerMailsDone=false;
+async function backfillOwnerEmails(){
+  if(ownerMailsDone) return; ownerMailsDone=true;
+  try{
+    const w=D.devices.filter(d=>d.email&&d.ownerEmail!==String(d.email).trim().toLowerCase())
+      .map(d=>({set:"devices/"+d._id,data:{ownerEmail:String(d.email).trim().toLowerCase()},mask:["ownerEmail"]}));
+    for(let i=0;i<w.length;i+=100) await commit(w.slice(i,i+100));
+  }catch(e){ console.warn("ownerEmail",e); }
+}
 async function backfillCodeProfiles(){
   if(backfilled) return; backfilled=true;
   try{
@@ -1073,6 +1083,15 @@ function vOverview(v){
     </div></div>`;
 }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-copy]"); if(b) copyText(b.dataset.copy,"הקישור הועתק"); });
+// the e-mail that opens the device in its owner's personal area
+document.addEventListener("click",async e=>{
+  if(!e.target.closest("#ownMail")) return;
+  const h=(location.hash||"").split("/"), d=devById(decodeURIComponent(h[1]||"")); if(!d) return;
+  const v=prompt("המייל של בעל המכשיר (Gmail או מייל של Google). איתו הוא ייכנס לאזור האישי:",d.email||"");
+  if(v==null) return; const em=v.trim();
+  if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast("המייל לא תקין"); return; }
+  try{ await commit([{set:"devices/"+d._id,data:{email:em,ownerEmail:em.toLowerCase()},mask:["email","ownerEmail"]}]); toast("נשמר"); load(); }catch(x){ toast("השמירה נכשלה"); }
+});
 function attention(){
   const out=[];
   D.devices.forEach(d=>{
@@ -1282,8 +1301,36 @@ function liveDraw(){
 }
 function bindLive(d){ const b=$("liveBtn"); if(b) b.onclick=()=>{ if(LIVE&&LIVE.id===d._id) liveStop(true); else { if(LIVE) liveStop(true); liveStart(d); } }; }
 
+/** lock times: the phone is usable only inside the window (gemach loans); kept on the phone, works offline */
+const schLockedNow=s=>{ if(!s||!s.on) return false; const n=Date.now(); return (s.from&&n<s.from)||(s.until&&n>=s.until); };
+const dtLocal=ms=>{ if(!ms) return ""; const x=new Date(ms); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,16); };
+function schedCard(d){
+  if(me.role!=="owner") return "";
+  const s=parse(d.schedule)||{};
+  return `<section class="card" id="schedCard"><div class="hd">${icon("key")}<h2>זמני נעילה</h2>${s.on?`<span class="pill ${schLockedNow(s)?"wait":"active"}">${schLockedNow(s)?"נעול עכשיו":"פתוח עכשיו"}</span>`:""}</div><div class="bd">
+    <p class="muted" style="margin-top:0">המכשיר פתוח רק בזמנים שקבעתם. מחוץ להם הוא ננעל לבד, גם בלי אינטרנט, ונפתח שוב בזמן. מתאים לתקופת השאלה של גמ"ח.</p>
+    ${s.on?`<div class="note info" style="margin-bottom:12px">${s.from?"פתוח מ-"+when(s.from)+" ":""}${s.until?"עד "+when(s.until):""}</div>`:""}
+    <div class="row" style="gap:12px;flex-wrap:wrap">
+      <div class="field" style="flex:1;min-width:200px"><label class="f" for="scFrom">פתוח מ (ריק: מעכשיו)</label><input id="scFrom" type="datetime-local" value="${dtLocal(s.on?s.from:0)}"></div>
+      <div class="field" style="flex:1;min-width:200px"><label class="f" for="scUntil">ועד</label><input id="scUntil" type="datetime-local" value="${dtLocal(s.on?s.until:0)}"></div></div>
+    <div class="row" style="gap:12px;flex-wrap:wrap">
+      <div class="field" style="flex:1;min-width:200px"><label class="f" for="scName">שם בנעילה</label><input id="scName" value="${esc(s.name||D.config.ownerName||"")}"></div>
+      <div class="field" style="flex:1;min-width:200px"><label class="f" for="scPhone">טלפון להתקשרות</label><input id="scPhone" type="tel" dir="ltr" value="${esc(s.phone||D.config.ownerPhone||"")}"></div></div>
+    <div class="field"><label class="f" for="scMsg">הודעה על מסך הנעילה</label><textarea id="scMsg" rows="2" maxlength="300">${esc(s.msg||"תקופת ההשאלה הסתיימה. נא להחזיר את המכשיר לגמ\"ח. תודה!")}</textarea></div>
+    <div class="row" style="gap:8px"><button class="btn fill" id="scSave">שמירת הזמנים</button>${s.on?'<button class="btn text" id="scOff">ביטול זמני הנעילה</button>':""}</div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">מגיע לטלפון בחיבור הבא שלו (עד 15 דקות). דורש גרסה 0.9.9.85 ומעלה.</p></div></section>`;
+}
+function bindSched(d){
+  if($("scSave")) $("scSave").onclick=async()=>{
+    const f=$("scFrom").value?new Date($("scFrom").value).getTime():0, u=$("scUntil").value?new Date($("scUntil").value).getTime():0;
+    if(!u){ toast("בחרו עד מתי המכשיר פתוח"); return; } if(f&&u<=f){ toast("זמן הסיום צריך להיות אחרי זמן הפתיחה"); return; }
+    const s={on:true,from:f||0,until:u,name:$("scName").value.trim(),phone:$("scPhone").value.trim(),msg:$("scMsg").value.trim(),at:Date.now()};
+    try{ await commit([{set:"devices/"+d._id,data:{schedule:JSON.stringify(s)},mask:["schedule"]}]); toast("הזמנים נשמרו"); load(); }catch(e){ toast("השמירה נכשלה"); } };
+  if($("scOff")) $("scOff").onclick=()=>confirmDlg("ביטול זמני הנעילה","המכשיר יהיה פתוח בלי הגבלת זמן.","ביטול הזמנים",async()=>{
+    await commit([{set:"devices/"+d._id,data:{schedule:JSON.stringify({on:false,at:Date.now()})},mask:["schedule"]}]); load(); });
+}
 function bindGemach(d){
-  bindLive(d);
+  bindLive(d); bindSched(d);
   const id=d._id, ownName=D.config.ownerName||"", ownPhone=D.config.ownerPhone||"";
   const setLost=async L=>{ await commit([{set:"devices/"+id,data:{lost:JSON.stringify(L)},mask:["lost"]},audit(id,L.on?"lost_on":"lost_off",L.on?"":"")]); load(); };
   if($("trackOn")) $("trackOn").onclick=()=>confirmDlg("הפעלת איתור במכשיר","המכשיר ישלח את המיקום שלו כל 30 דקות, ותוכל לסמן אותו כאבד. מכשיר שלא הותקן מקובץ גמ\"ח לא הציג למשתמש הסבר על כך בנעילה, לכן הפעל רק במכשיר של הגמ\"ח ויידע את השואל.","הפעלת איתור",async()=>{
@@ -1379,7 +1426,8 @@ function vDevice(id){
     info:()=>`<section class="card"><div class="hd">${icon("phone")}<h2>פרטים</h2></div><div class="bd"><dl class="kv">
         <dt>בעל המכשיר</dt><dd>${esc(d.name)}</dd>
         <dt>טלפון</dt><dd class="num" dir="ltr" style="text-align:right">${esc(d.phone)}</dd>
-        ${d.email?`<dt>מייל</dt><dd dir="ltr" style="text-align:right">${esc(d.email)}</dd>`:""}
+        <dt>מייל לאזור האישי</dt><dd><span dir="ltr">${esc(d.email||"—")}</span> <button class="btn text sm" id="ownMail">${d.email?"שינוי":"הוספה"}</button>
+          <div class="muted" style="font-size:12.5px">בעל המייל נכנס עם Google ל-<a href="${esc(new URL("../my/",location.href).href)}" target="_blank" rel="noopener">האזור האישי</a> ורואה את המכשיר.</div></dd>
         <dt>מתקין</dt><dd>${esc(installerLabel(d.installerId))}</dd>
         ${modelOf(d)?`<dt>דגם</dt><dd dir="ltr" style="text-align:right">${esc(modelOf(d))}</dd>`:""}
         <dt>גרסת קיידרואיד</dt><dd class="num">${esc(st.appVersion||d.appVersion||"—")}</dd>
@@ -1396,7 +1444,7 @@ function vDevice(id){
         <button class="btn fill" id="emBtn" style="width:100%">צור קוד</button>
         <div id="emOut" hidden style="margin-top:14px"><div class="muted" style="text-align:center">הקריאו למשתמש:</div><div class="bigcode num" id="emCode"></div></div>
       </div></section>`,
-    location:()=>gemachCard(d),
+    location:()=>gemachCard(d)+schedCard(d),
     requests:()=>`<section class="card"><div class="hd">${icon("inbox")}<h2>בקשות מהמכשיר</h2></div>
         <div class="list">${myReqs.map(reqItem).join("")||'<div class="empty">אין בקשות מהמכשיר</div>'}</div></section>`,
     manage:()=>`<section class="card"><div class="acts">
