@@ -124,7 +124,7 @@ async function setFields(id,data){ await req("POST",FS+":commit",{writes:[{updat
 // ---- sign-in
 const OWNER_EMAIL="7152207@gmail.com";
 $("gLogin").onclick=async()=>{ $("loginErr").textContent=""; const t0=Date.now();
-  try{ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"}); await auth.signInWithPopup(p); }
+  try{ const p=new firebase.auth.GoogleAuthProvider(); p.addScope("email"); p.addScope("profile"); p.setCustomParameters({prompt:"select_account"}); await auth.signInWithPopup(p); }
   catch(e){ $("loginErr").textContent=googleErr(e,Date.now()-t0); console.error(e); } };
 /** what went wrong with the Google window, in words */
 function googleErr(e,ms){ const c=e&&e.code||"";
@@ -140,7 +140,8 @@ let ME=null, DEV=[], REP={}, LOC={}, LATEST="", tab={}, pollT=null;
 auth.onAuthStateChanged(async u=>{
   clearInterval(pollT); liveStop(false);
   if(!u||!u.providerData.some(p=>p.providerId==="google.com")){ if(u) await auth.signOut(); $("loginView").hidden=false; $("appView").hidden=true; return; }
-  ME={email:String(u.email||"").toLowerCase(),name:u.displayName||""};
+  ME={email:String(u.email||(u.providerData.find(p=>p.email)||{}).email||"").trim().toLowerCase(),name:u.displayName||""};
+  if(!ME.email){ await auth.signOut(); $("loginErr").textContent="חשבון Google לא מסר את כתובת המייל. נסו להיכנס שוב ולאשר את שיתוף כתובת המייל."; return; }
   $("loginView").hidden=true; $("appView").hidden=false; $("who").textContent=u.email;
   fetch("../api.json?t="+Date.now()).then(r=>r.json()).catch(()=>fetch(RAW+"api.json?t="+Date.now()).then(r=>r.json())).then(j=>{ LATEST=j.version||""; render(); }).catch(()=>{});
   await load(); pollT=setInterval(()=>{ if(!document.hidden&&!$("dlg").open) load(); },60000);

@@ -695,7 +695,7 @@ function rememberPw(uid,pw){ try{ localStorage.setItem("kd.pw."+uid,btoa(unescap
 function savedPw(uid){ try{ const v=localStorage.getItem("kd.pw."+uid); return v?decodeURIComponent(escape(atob(v))):""; }catch(e){ return ""; } }
 /** the owner can sign in with his Google account instead of the password */
 $("gLogin").onclick=async()=>{ $("loginErr").textContent=""; const t0=Date.now();
-  try{ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account",login_hint:OWNER_EMAIL}); await auth.signInWithPopup(p); }
+  try{ const p=new firebase.auth.GoogleAuthProvider(); p.addScope("email"); p.addScope("profile"); p.setCustomParameters({prompt:"select_account",login_hint:OWNER_EMAIL}); await auth.signInWithPopup(p); }
   catch(e){ console.error(e); const c=e&&e.code||"";
     $("loginErr").textContent=c==="auth/popup-blocked"?"הדפדפן חסם את חלון הכניסה. אפשרו חלונות קופצים לאתר ונסו שוב."
       :(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")?(Date.now()-t0>8000?"חלון הכניסה נסגר לפני שהכניסה הושלמה. אם אחרי בחירת החשבון הופיע דף חסימה של נטפרי, צריך לבקש מהם לפתוח את kiydroid.firebaseapp.com.":"")
