@@ -622,6 +622,10 @@ auth.onAuthStateChanged(async u=>{
   clearInterval(pollT); me=null; loaded=false; draft=null;
   if(resetMode){ $("loginView").hidden=true; $("appView").hidden=true; return; }
   if(!u){ $("loginView").hidden=false; $("appView").hidden=true; return; }
+  // a Google account saved before the page asked Google for the e-mail has none: remove that empty account, and the next sign-in creates it again with the e-mail
+  if(u&&!u.email&&u.providerData.length&&u.providerData.every(p=>p.providerId==="google.com")){
+    try{ await u.delete(); }catch(e){ await auth.signOut(); }
+    $("loginErr").textContent="עדכנו את החיבור לחשבון Google. לחצו שוב על \"כניסה עם Google\"."; return; }
   try{
     const uMail=String(u.email||(u.providerData.find(p=>p.email)||{}).email||"").trim().toLowerCase();
     if(uMail===OWNER_EMAIL) me={uid:u.uid,email:uMail,role:"owner",name:"מנהל המערכת",canRelease:true,canDelete:true};

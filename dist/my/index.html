@@ -139,6 +139,10 @@ $("logout").onclick=()=>auth.signOut();
 let ME=null, DEV=[], REP={}, LOC={}, LATEST="", tab={}, pollT=null;
 auth.onAuthStateChanged(async u=>{
   clearInterval(pollT); liveStop(false);
+  // a Google account saved before the page asked Google for the e-mail has none: remove that empty account, and the next sign-in creates it again with the e-mail
+  if(u&&!u.email&&u.providerData.length&&u.providerData.every(p=>p.providerId==="google.com")){
+    try{ await u.delete(); }catch(e){ await auth.signOut(); }
+    $("loginErr").textContent="עדכנו את החיבור לחשבון Google. לחצו שוב על \"כניסה עם Google\"."; return; }
   if(!u||!u.providerData.some(p=>p.providerId==="google.com")){ if(u) await auth.signOut(); $("loginView").hidden=false; $("appView").hidden=true; return; }
   ME={email:String(u.email||(u.providerData.find(p=>p.email)||{}).email||"").trim().toLowerCase(),name:u.displayName||""};
   if(!ME.email){ await auth.signOut(); $("loginErr").textContent="חשבון Google לא מסר את כתובת המייל. נסו להיכנס שוב ולאשר את שיתוף כתובת המייל."; return; }
