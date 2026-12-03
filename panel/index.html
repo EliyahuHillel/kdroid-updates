@@ -623,19 +623,20 @@ auth.onAuthStateChanged(async u=>{
   if(resetMode){ $("loginView").hidden=true; $("appView").hidden=true; return; }
   if(!u){ $("loginView").hidden=false; $("appView").hidden=true; return; }
   try{
-    if(u.email===OWNER_EMAIL) me={uid:u.uid,email:u.email,role:"owner",name:"מנהל המערכת",canRelease:true,canDelete:true};
+    const uMail=String(u.email||(u.providerData.find(p=>p.email)||{}).email||"").trim().toLowerCase();
+    if(uMail===OWNER_EMAIL) me={uid:u.uid,email:uMail,role:"owner",name:"מנהל המערכת",canRelease:true,canDelete:true};
     else{
       const inst=await getDoc("installers/"+u.uid);
       if(!inst||inst.active!==true){
         const byGoogle=u.providerData.some(p=>p.providerId==="google.com")&&!u.providerData.some(p=>p.providerId==="password");
-        $("loginErr").textContent=byGoogle?"הכניסה עם Google מיועדת למנהל המערכת. מתקינים נכנסים עם מייל וסיסמה.":"החשבון אינו פעיל. פנו למנהל המערכת.";
+        $("loginErr").textContent=byGoogle?"נכנסת עם החשבון "+(uMail||"(בלי מייל)")+". הכניסה עם Google מיועדת רק לחשבון של מנהל המערכת. אם זה לא החשבון הנכון, לחצו שוב ובחרו את החשבון של המנהל.":"החשבון אינו פעיל. פנו למנהל המערכת.";
         await auth.signOut(); return; }
       me={uid:u.uid,email:u.email,role:"installer",name:inst.name,phone:inst.phone,code:inst.code,defaultProfile:parse(inst.defaultProfile),
           canRelease:inst.canRelease!==false,canDelete:inst.canDelete===true,hidePhone:inst.hidePhone===true,firstLoginAt:inst.firstLoginAt||0};
     }
   }catch(e){ $("loginErr").textContent="לא הצלחתי להתחבר לשרת. נסו שוב."; return; }
   $("loginView").hidden=true; $("appView").hidden=false;
-  $("whoName").textContent=me.role==="owner"?u.email:me.name; $("whoRole").textContent=me.role==="owner"?"בעלים":"מתקין";
+  $("whoName").textContent=me.role==="owner"?me.email:me.name; $("whoRole").textContent=me.role==="owner"?"בעלים":"מתקין";
   $("whoAv").textContent=(me.role==="owner"?"מ":String(me.name||"?").trim().charAt(0));
   if(!location.hash) history.replaceState(null,"","#overview");
   render(); await load(); pollT=setInterval(()=>{ if(!draft) load(); },15000);
