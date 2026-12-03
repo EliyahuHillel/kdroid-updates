@@ -89,8 +89,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}dialog h3{margin:0 0 8px}
 <script>
 const firebaseConfig = {apiKey:"AIzaSyBmdgQkWz5wl7eL23Mgwc5m0X856L1t2NI",authDomain:"kiydroid.firebaseapp.com",projectId:"kiydroid",
   storageBucket:"kiydroid.firebasestorage.app",messagingSenderId:"303401885325",appId:"1:303401885325:web:5be1b385c598384d5a4cc4"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
+// its own sign-in, apart from the panel's (same site): signing in here never signs anyone out of the panel
+const auth=firebase.initializeApp(firebaseConfig,"my").auth();
 const DOCS="projects/kiydroid/databases/(default)/documents", FS="https://firestore.googleapis.com/v1/"+DOCS;
 const RAW="https://raw.githubusercontent.com/EliyahuHillel/kdroid-updates/main/";
 const MODE_NAME={KosherMode:"מסלול כשר",NavigationMode:"מסלול ניווט",NavigationMailMode:"מסלול ניווט ומייל"};
@@ -123,11 +123,18 @@ async function setFields(id,data){ await req("POST",FS+":commit",{writes:[{updat
 
 // ---- sign-in
 const OWNER_EMAIL="7152207@gmail.com";
-$("gLogin").onclick=async()=>{ $("loginErr").textContent="";
+$("gLogin").onclick=async()=>{ $("loginErr").textContent=""; const t0=Date.now();
   try{ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"}); await auth.signInWithPopup(p); }
-  catch(e){ $("loginErr").textContent=e&&e.code==="auth/popup-blocked"?"הדפדפן חסם את חלון הכניסה. אפשרו חלונות קופצים לאתר ונסו שוב."
-    :e&&e.code==="auth/popup-closed-by-user"?"":e&&e.code==="auth/unauthorized-domain"?"הכניסה עם Google עוד לא הופעלה לכתובת הזו. פנו למנהל המערכת."
-    :"הכניסה נכשלה. נסו שוב."; } };
+  catch(e){ $("loginErr").textContent=googleErr(e,Date.now()-t0); console.error(e); } };
+/** what went wrong with the Google window, in words */
+function googleErr(e,ms){ const c=e&&e.code||"";
+  if(c==="auth/popup-blocked") return "הדפדפן חסם את חלון הכניסה. אפשרו חלונות קופצים לאתר ונסו שוב.";
+  if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request") return ms>8000?"חלון הכניסה נסגר לפני שהכניסה הושלמה. אם אחרי בחירת החשבון הופיע דף חסימה (למשל של נטפרי), צריך לבקש לפתוח את האתר kiydroid.firebaseapp.com.":"";
+  if(c==="auth/unauthorized-domain") return "הכניסה עם Google עוד לא הופעלה לכתובת הזו. פנו למנהל המערכת.";
+  if(c==="auth/operation-not-allowed") return "הכניסה עם Google עוד לא הופעלה. פנו למנהל המערכת.";
+  if(c==="auth/network-request-failed") return "אין חיבור לשרת הכניסה. אם יש סינון אינטרנט, צריך לפתוח את kiydroid.firebaseapp.com ואת accounts.google.com.";
+  if(c==="auth/account-exists-with-different-credential") return "למייל הזה כבר יש חשבון עם סיסמה. פנו למנהל המערכת.";
+  return "הכניסה נכשלה ("+(c||e&&e.message||"שגיאה")+"). נסו שוב."; }
 $("logout").onclick=()=>auth.signOut();
 let ME=null, DEV=[], REP={}, LOC={}, LATEST="", tab={}, pollT=null;
 auth.onAuthStateChanged(async u=>{
