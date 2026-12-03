@@ -73,9 +73,18 @@ dialog::backdrop{background:rgba(0,0,0,.4)}dialog h3{margin:0 0 8px}
 <div id="loginView" class="login wrap" hidden>
   <img src="../panel/icon.webp" alt="">
   <h1>האזור האישי</h1>
-  <p class="muted">כאן רואים את המכשירים שקיידרואיד מותקן בהם: מצב, מיקום, נעילה וזמני נעילה. נכנסים עם חשבון Google של המייל שנמסר בהתקנה.</p>
+  <p class="muted">בעלי מכשירים רואים כאן את המכשירים שלהם: מצב, מיקום, נעילה וזמני נעילה. מתקינים ומנהל המערכת עוברים מכאן לפאנל הניהול. נכנסים עם חשבון Google של המייל שלכם.</p>
   <button class="gbtn" id="gLogin"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
   <p class="muted" id="loginErr" style="margin-top:14px"></p>
+  <p style="margin-top:18px"><button class="btn text sm" type="button" id="pwToggle">מתקינים עם סיסמה: כניסה עם מייל וסיסמה</button></p>
+  <form id="pwForm" class="card" style="text-align:start;margin-top:6px" hidden><div class="bd">
+    <p class="muted" id="pwNote" style="margin:0 0 10px;font-size:14px" hidden></p>
+    <div class="field"><label for="lEmail">מייל</label><input id="lEmail" type="email" autocomplete="username" dir="ltr" required></div>
+    <div class="field"><label for="lPass">סיסמה</label><input id="lPass" type="password" autocomplete="current-password" dir="ltr" required></div>
+    <button class="btn fill" style="width:100%" type="submit" id="pwGo">כניסה</button>
+    <p class="err" id="pwErr" style="margin:10px 0 0;color:var(--error)"></p>
+    <p style="margin:6px 0 0;text-align:center"><button class="btn text sm" type="button" id="forgotBtn">שכחתי סיסמה</button></p>
+  </div></form>
 </div>
 <div id="appView" class="wrap" hidden>
   <header class="top"><img src="../panel/icon.webp" alt=""><div><b>האזור האישי</b><span class="muted" id="who"></span></div><span class="sp"></span><button class="btn text sm" id="logout">יציאה</button></header>
@@ -89,8 +98,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}dialog h3{margin:0 0 8px}
 <script>
 const firebaseConfig = {apiKey:"AIzaSyBmdgQkWz5wl7eL23Mgwc5m0X856L1t2NI",authDomain:"kiydroid.firebaseapp.com",projectId:"kiydroid",
   storageBucket:"kiydroid.firebasestorage.app",messagingSenderId:"303401885325",appId:"1:303401885325:web:5be1b385c598384d5a4cc4"};
-// its own sign-in, apart from the panel's (same site): signing in here never signs anyone out of the panel
-const auth=firebase.initializeApp(firebaseConfig,"my").auth();
+// the same sign-in as the panel (same site): one entry for everyone, and staff move on to the panel still signed in
+const auth=firebase.initializeApp(firebaseConfig).auth();
 const DOCS="projects/kiydroid/databases/(default)/documents", FS="https://firestore.googleapis.com/v1/"+DOCS;
 const RAW="https://raw.githubusercontent.com/EliyahuHillel/kdroid-updates/main/";
 const MODE_NAME={KosherMode:"מסלול כשר",NavigationMode:"מסלול ניווט",NavigationMailMode:"מסלול ניווט ומייל"};
@@ -119,13 +128,48 @@ async function req(method,url,body){ const r=await fetch(url,{method,headers:{Au
 async function getDoc(p){ try{ return decode(await req("GET",FS+"/"+p)); }catch(e){ if(e.code===404||e.code===403) return null; throw e; } }
 async function myDevices(email){ const j=await req("POST",FS+":runQuery",{structuredQuery:{from:[{collectionId:"devices"}],where:{fieldFilter:{field:{fieldPath:"ownerEmail"},op:"EQUAL",value:{stringValue:email}}},limit:100}});
   return j.filter(x=>x.document).map(x=>decode(x.document)); }
+async function write(path,data,create){ const w={update:{name:DOCS+"/"+path,fields:encode(data)}}; if(create) w.currentDocument={exists:false};
+  await req("POST",FS+":commit",{writes:[w]}); }
 async function setFields(id,data){ await req("POST",FS+":commit",{writes:[{update:{name:DOCS+"/devices/"+id,fields:encode(data)},updateMask:{fieldPaths:Object.keys(data)},currentDocument:{exists:true}}]}); }
 
-// ---- sign-in
+// ---- sign-in: Google for everyone; installers and the owner may also use their password
 const OWNER_EMAIL="7152207@gmail.com";
-$("gLogin").onclick=async()=>{ $("loginErr").textContent=""; const t0=Date.now();
-  try{ const p=new firebase.auth.GoogleAuthProvider(); p.addScope("email"); p.addScope("profile"); p.setCustomParameters({prompt:"select_account"}); await auth.signInWithPopup(p); }
-  catch(e){ $("loginErr").textContent=googleErr(e,Date.now()-t0); console.error(e); } };
+let gBusy=false, pendingCred=null;
+const googleOnly=u=>u.providerData.length&&u.providerData.every(p=>p.providerId==="google.com");
+const gMail=u=>String(u.email||(u.providerData.find(p=>p.email)||{}).email||"").trim().toLowerCase();
+function showPw(email,note){ $("pwForm").hidden=false; if(email) $("lEmail").value=email;
+  $("pwNote").hidden=!note; $("pwNote").textContent=note||""; (email?$("lPass"):$("lEmail")).focus(); }
+$("pwToggle").onclick=()=>{ if($("pwForm").hidden) showPw("",""); else $("pwForm").hidden=true; };
+try{ const m=sessionStorage.getItem("kdLoginErr"); if(m){ $("loginErr").textContent=m; sessionStorage.removeItem("kdLoginErr"); } }catch(e){}
+/** a Google account whose e-mail already has a password account (installer, owner) is joined to it once, with the password */
+function askLink(cred,email){ pendingCred=cred;
+  showPw(email,"למייל "+email+" יש כבר חשבון עם סיסמה. הקלידו את הסיסמה פעם אחת, וחשבון Google יחובר אליו. מהפעם הבאה אפשר להיכנס גם עם Google וגם עם הסיסמה."); }
+$("gLogin").onclick=async()=>{ $("loginErr").textContent=""; const t0=Date.now(); gBusy=true;
+  try{ sessionStorage.setItem("kdLoginMethod","google"); }catch(e){}
+  try{ const p=new firebase.auth.GoogleAuthProvider(); p.addScope("email"); p.addScope("profile"); p.setCustomParameters({prompt:"select_account"});
+    const r=await auth.signInWithPopup(p), u=r.user;
+    // Firebase keeps a separate account per sign-in method: Google beside a password account comes without the e-mail
+    if(!u.email&&googleOnly(u)){ const em=gMail(u); try{ await u.delete(); }catch(e){ await auth.signOut(); }
+      gBusy=false; if(r.credential&&em) askLink(r.credential,em); else $("loginErr").textContent="חשבון Google לא מסר את כתובת המייל. נסו שוב."; return; }
+    gBusy=false; enter(u); }
+  catch(e){ gBusy=false; console.error(e);
+    if(e&&e.code==="auth/account-exists-with-different-credential"&&e.credential){ askLink(e.credential,String(e.email||(e.customData||{}).email||"")); return; }
+    $("loginErr").textContent=googleErr(e,Date.now()-t0); } };
+$("pwForm").addEventListener("submit",async ev=>{ ev.preventDefault(); $("pwErr").textContent="";
+  const em=$("lEmail").value.trim(), pw=$("lPass").value, b=$("pwGo"); b.disabled=true; gBusy=true;
+  try{ sessionStorage.setItem("kdLoginMethod","password"); }catch(e){}
+  try{
+    const r=await auth.signInWithEmailAndPassword(em,pw), u=r.user;
+    // the panel shows an installer his password, and the owner every installer's (installerSecrets: only the owner reads it)
+    try{ localStorage.setItem("kd.pw."+u.uid,btoa(unescape(encodeURIComponent(pw)))); }catch(e){}
+    if(String(u.email).toLowerCase()!==OWNER_EMAIL) write("installerSecrets/"+u.uid,{pw,at:Date.now()}).catch(()=>{});
+    if(pendingCred){ try{ await u.linkWithCredential(pendingCred); toast("חשבון Google חובר. מעכשיו אפשר להיכנס גם איתו."); }
+      catch(e){ console.error(e); toast("נכנסת עם הסיסמה. חיבור חשבון Google לא הצליח ("+(e.code||"שגיאה")+")."); } pendingCred=null; }
+    gBusy=false; b.disabled=false; enter(auth.currentUser);
+  }catch(e){ gBusy=false; b.disabled=false;
+    $("pwErr").textContent=e&&e.code==="auth/too-many-requests"?"יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.":"הכניסה נכשלה. בדקו מייל וסיסמה."; } });
+$("forgotBtn").onclick=async()=>{ const em=$("lEmail").value.trim(); if(!em){ $("pwErr").textContent="הקלידו קודם את המייל."; return; }
+  try{ await auth.sendPasswordResetEmail(em); $("pwErr").textContent="נשלח קישור לאיפוס הסיסמה למייל."; }catch(e){ $("pwErr").textContent="לא הצלחתי לשלוח. בדקו את המייל."; } };
 /** what went wrong with the Google window, in words */
 function googleErr(e,ms){ const c=e&&e.code||"";
   if(c==="auth/popup-blocked") return "הדפדפן חסם את חלון הכניסה. אפשרו חלונות קופצים לאתר ונסו שוב.";
@@ -137,19 +181,37 @@ function googleErr(e,ms){ const c=e&&e.code||"";
   return "הכניסה נכשלה ("+(c||e&&e.message||"שגיאה")+"). נסו שוב."; }
 $("logout").onclick=()=>auth.signOut();
 let ME=null, DEV=[], REP={}, LOC={}, LATEST="", tab={}, pollT=null;
-auth.onAuthStateChanged(async u=>{
-  clearInterval(pollT); liveStop(false);
-  // a Google account saved before the page asked Google for the e-mail has none: remove that empty account, and the next sign-in creates it again with the e-mail
-  if(u&&!u.email&&u.providerData.length&&u.providerData.every(p=>p.providerId==="google.com")){
-    try{ await u.delete(); }catch(e){ await auth.signOut(); }
-    $("loginErr").textContent="עדכנו את החיבור לחשבון Google. לחצו שוב על \"כניסה עם Google\"."; return; }
-  if(!u||!u.providerData.some(p=>p.providerId==="google.com")){ if(u) await auth.signOut(); $("loginView").hidden=false; $("appView").hidden=true; return; }
-  ME={email:String(u.email||(u.providerData.find(p=>p.email)||{}).email||"").trim().toLowerCase(),name:u.displayName||""};
-  if(!ME.email){ await auth.signOut(); $("loginErr").textContent="חשבון Google לא מסר את כתובת המייל. נסו להיכנס שוב ולאשר את שיתוף כתובת המייל."; return; }
+auth.onAuthStateChanged(u=>{ if(!gBusy) enter(u); });
+/** who signed in decides where he goes: the owner and active installers to the panel, a device's owner stays here */
+async function enter(u){
+  clearInterval(pollT); liveStop(false); ME=null;
+  if(!u){ $("loginView").hidden=false; $("appView").hidden=true; return; }
+  if(auth.currentUser!==u) return; // a late notice about an account already signed out or removed
+  // a Google account left without the e-mail (opened before this page joined it to the password account): remove it, the next sign-in joins it
+  if(!u.email&&googleOnly(u)){ try{ await u.delete(); }catch(e){ await auth.signOut(); }
+    $("loginErr").textContent="לחצו שוב על \"כניסה עם Google\"."; return; }
+  const email=gMail(u);
+  if(email===OWNER_EMAIL) return toPanel("owner");
+  let inst=null; try{ inst=await getDoc("installers/"+u.uid); }catch(e){}
+  if(inst&&inst.active===true) return toPanel("installer");
+  if(inst||!u.providerData.some(p=>p.providerId==="google.com")){ await auth.signOut();
+    $("loginErr").textContent=inst?"החשבון אינו פעיל. פנו למנהל המערכת.":"אין חשבון מתקין פעיל עם המייל הזה. בעלי מכשירים נכנסים עם Google."; return; }
+  ME={email,name:u.displayName||""};
   $("loginView").hidden=true; $("appView").hidden=false; $("who").textContent=u.email;
   fetch("../api.json?t="+Date.now()).then(r=>r.json()).catch(()=>fetch(RAW+"api.json?t="+Date.now()).then(r=>r.json())).then(j=>{ LATEST=j.version||""; render(); }).catch(()=>{});
-  await load(); pollT=setInterval(()=>{ if(!document.hidden&&!$("dlg").open) load(); },60000);
-});
+  await load(); logEntry("device",DEV.map(d=>d.name).join(", "));
+  pollT=setInterval(()=>{ if(!document.hidden&&!$("dlg").open) load(); },60000);
+}
+function toPanel(role){ $("loginView").hidden=true; $("appView").hidden=false; $("list").innerHTML='<div class="empty">עובר לפאנל…</div>';
+  logEntry(role,"").finally(()=>location.replace("../panel/")); }
+/** the owner sees who entered and how: once per fresh sign-in, and once per browser visit of someone still signed in */
+async function logEntry(role,devices){
+  let method="session"; try{ method=sessionStorage.getItem("kdLoginMethod")||"session"; sessionStorage.removeItem("kdLoginMethod");
+    if(method==="session"&&sessionStorage.getItem("kdLogged")) return; sessionStorage.setItem("kdLogged","1"); }catch(e){}
+  const u=auth.currentUser; if(!u) return;
+  try{ await write("logins/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    {uid:u.uid,email:gMail(u),name:u.displayName||"",role,method,at:Date.now(),ua:navigator.userAgent.slice(0,300),devices:String(devices||"").slice(0,1000)},true); }catch(e){}
+}
 
 async function load(){
   try{

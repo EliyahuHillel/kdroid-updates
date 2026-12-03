@@ -621,28 +621,29 @@ let resetMode=!!AP.get("oobCode")&&(AP.get("mode")==="resetPassword"||/mode=rese
 auth.onAuthStateChanged(async u=>{
   clearInterval(pollT); me=null; loaded=false; draft=null;
   if(resetMode){ $("loginView").hidden=true; $("appView").hidden=true; return; }
-  if(!u){ $("loginView").hidden=false; $("appView").hidden=true; return; }
-  // a Google account saved before the page asked Google for the e-mail has none: remove that empty account, and the next sign-in creates it again with the e-mail
-  if(u&&!u.email&&u.providerData.length&&u.providerData.every(p=>p.providerId==="google.com")){
-    try{ await u.delete(); }catch(e){ await auth.signOut(); }
-    $("loginErr").textContent="עדכנו את החיבור לחשבון Google. לחצו שוב על \"כניסה עם Google\"."; return; }
+  // one entry page for everyone (the personal area): it sends the owner and installers back here
+  if(!u){ $("loginView").hidden=true; $("appView").hidden=true; location.replace("../my/"); return; }
+  // a Google account without the e-mail is joined to the password account on the entry page
+  if(!u.email&&u.providerData.length&&u.providerData.every(p=>p.providerId==="google.com")){ location.replace("../my/"); return; }
   try{
     const uMail=String(u.email||(u.providerData.find(p=>p.email)||{}).email||"").trim().toLowerCase();
     if(uMail===OWNER_EMAIL) me={uid:u.uid,email:uMail,role:"owner",name:"מנהל המערכת",canRelease:true,canDelete:true};
     else{
       const inst=await getDoc("installers/"+u.uid);
       if(!inst||inst.active!==true){
-        const byGoogle=u.providerData.some(p=>p.providerId==="google.com")&&!u.providerData.some(p=>p.providerId==="password");
-        $("loginErr").textContent=byGoogle?"נכנסת עם החשבון "+(uMail||"(בלי מייל)")+". הכניסה עם Google מיועדת רק לחשבון של מנהל המערכת. אם זה לא החשבון הנכון, לחצו שוב ובחרו את החשבון של המנהל.":"החשבון אינו פעיל. פנו למנהל המערכת.";
+        // not staff: a device's owner (Google) goes to the personal area, still signed in
+        if(!inst&&u.providerData.some(p=>p.providerId==="google.com")){ location.replace("../my/"); return; }
+        try{ sessionStorage.setItem("kdLoginErr","החשבון אינו פעיל. פנו למנהל המערכת."); }catch(e){}
         await auth.signOut(); return; }
       me={uid:u.uid,email:u.email,role:"installer",name:inst.name,phone:inst.phone,code:inst.code,defaultProfile:parse(inst.defaultProfile),
           canRelease:inst.canRelease!==false,canDelete:inst.canDelete===true,hidePhone:inst.hidePhone===true,firstLoginAt:inst.firstLoginAt||0};
     }
-  }catch(e){ $("loginErr").textContent="לא הצלחתי להתחבר לשרת. נסו שוב."; return; }
+  }catch(e){ $("loginView").hidden=false; $("loginErr").textContent="לא הצלחתי להתחבר לשרת. נסו שוב."; return; }
   $("loginView").hidden=true; $("appView").hidden=false;
   $("whoName").textContent=me.role==="owner"?me.email:me.name; $("whoRole").textContent=me.role==="owner"?"בעלים":"מתקין";
   $("whoAv").textContent=(me.role==="owner"?"מ":String(me.name||"?").trim().charAt(0));
   if(!location.hash) history.replaceState(null,"","#overview");
+  logEntry(me.role);
   render(); await load(); pollT=setInterval(()=>{ if(!draft) load(); },15000);
   if(me.role==="installer"&&(mustChangePw||savedPw(me.uid)===DEFAULT_PW)){ forceNewPw(); }
   else if(me.role==="installer"&&!me.firstLoginAt){
@@ -692,6 +693,14 @@ $("loginForm").addEventListener("submit",async e=>{
   try{ const r=await auth.signInWithEmailAndPassword($("lEmail").value.trim(),$("lPass").value); rememberPw(r.user.uid,$("lPass").value); }
   catch(err){ $("loginErr").textContent="הכניסה נכשלה. בדקו מייל וסיסמה."; }
 });
+/** the owner sees who entered and how (the entry page logs a fresh sign-in; here: once per browser visit) */
+function logEntry(role){
+  let method="session"; try{ method=sessionStorage.getItem("kdLoginMethod")||"session"; sessionStorage.removeItem("kdLoginMethod");
+    if(method==="session"&&sessionStorage.getItem("kdLogged")) return; sessionStorage.setItem("kdLogged","1"); }catch(e){}
+  const u=auth.currentUser; if(!u) return;
+  commit([{set:"logins/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),create:true,
+    data:{uid:u.uid,email:String(u.email||"").toLowerCase(),name:me.name||u.displayName||"",role,method,at:Date.now(),ua:navigator.userAgent.slice(0,300),devices:""}}]).catch(()=>{});
+}
 /** the current password, kept only in this browser (never on the server) so the installer can look at it in settings */
 function rememberPw(uid,pw){ try{ localStorage.setItem("kd.pw."+uid,btoa(unescape(encodeURIComponent(pw)))); }catch(e){}
   // the owner can look at an installer's password and change it (installerSecrets: only the owner reads it)
@@ -865,8 +874,8 @@ function render(){
   renderTabs(route);
   const v=$("view");
   if(!loaded){ v.innerHTML='<div class="empty">טוען…</div>'; return; }
-  const views={overview:vOverview,devices:vDevices,device:()=>vDevice(arg),requests:vRequests,messages:vMessages,installers:vInstallers,install:vInstall,settings:vSettings,guide:vGuide};
-  if((route==="messages"||route==="installers")&&me.role!=="owner") return vOverview(v);
+  const views={overview:vOverview,devices:vDevices,device:()=>vDevice(arg),requests:vRequests,messages:vMessages,installers:vInstallers,logins:vLogins,install:vInstall,settings:vSettings,guide:vGuide};
+  if((route==="messages"||route==="installers"||route==="logins")&&me.role!=="owner") return vOverview(v);
   (views[route]||vOverview)(v);
 }
 const PAGE_HEAD={
@@ -875,6 +884,7 @@ const PAGE_HEAD={
   requests:()=>["בקשות","בקשות שינוי ששלחו המשתמשים מהאפליקציה"],
   messages:()=>["פניות למערכת","הודעות ובקשות עזרה מהמשתמשים, אליך בלבד"],
   installers:()=>["מתקינים","צוות המתקינים, ההרשאות שלהם והמכשירים של כל אחד"],
+  logins:()=>["כניסות","מי נכנס לפאנל ולאזור האישי, מתי ואיך"],
   install:()=>["התקנה והורדות","מתקינים מכשיר חדש בשלוש דרכים, ונותנים קוד חירום למכשיר בלי אינטרנט"],
   guide:()=>["מדריך",me.role==="owner"?"כל מה שמתקין צריך לדעת, ומה שרק מנהל המערכת צריך":"כל מה שצריך לדעת: התקנה, הפעלה, נעילה, ניהול וקודי חירום"],
   settings:()=>["הגדרות",me.role==="owner"?"ברירות מחדל, פרטי המוקד, מתגים וחשבון":"ברירת המחדל שלך והחשבון"]};
@@ -886,7 +896,7 @@ function renderTabs(route){
   const groups=[["ניהול",[["overview","סקירה","home"],["devices","מכשירים","phone"],["requests","בקשות","inbox",openRequests().length]]]];
   if(own) groups.push(["תקשורת",[["messages","פניות","chat",openMessages().length]]]);
   groups.push(["התקנה",[["install","התקנה והורדות","download"]]]);
-  if(own) groups.push(["צוות",[["installers","מתקינים","users"]]]);
+  if(own) groups.push(["צוות",[["installers","מתקינים","users"],["logins","כניסות","key"]]]);
   groups.push(["מערכת",[["guide","מדריך","book"],["settings","הגדרות","gear"]]]);
   $("tabs").innerHTML=groups.map(([g,items])=>'<div class="grp">'+g+'</div>'+items.map(([k,t,ic,n])=>
     '<a href="#'+k+'" class="'+(k===cur?"on":"")+'"'+(k===cur?' aria-current="page"':'')+'>'+icon(ic)+'<span>'+t+'</span>'+(n?'<span class="count">'+n+'</span>':"")+'</a>').join("")).join("");
@@ -1006,7 +1016,7 @@ function vGuide(v){
     <p class="muted">מכאן הכל אוטומטי: ה-Client ID נשמר, ובפעם הבאה רק מאשרים בחלון של Google.</p>`]]:[]),
   ...(own?[]:[["account","החשבון שלכם",`
     <ul class="gl"><li><b>כניסה ראשונה</b>: מנהל המערכת יוצר לכם חשבון, ומגיע אליכם מייל עם קישור לקביעת סיסמה. קובעים סיסמה ונכנסים איתה לפאנל. לא הגיע? בדקו בספאם, או בקשו ממנהל המערכת לשלוח שוב.</li>
-    <li><b>הסיסמה שלכם</b>: ב<a href="#settings">הגדרות</a> ← "חשבון וסיסמה" אפשר לראות את הסיסמה הנוכחית (היא שמורה רק בדפדפן שבו נכנסתם, לא בשרת). כדי להחליף, מקלידים את הנוכחית ואת החדשה פעמיים.</li>
+    <li><b>הסיסמה שלכם</b>: ב<a href="#settings">הגדרות</a> ← "חשבון וסיסמה" אפשר לראות את הסיסמה הנוכחית (היא שמורה בדפדפן שבו נכנסתם, ומנהל המערכת יכול לראות אותה). כדי להחליף, מקלידים את הנוכחית ואת החדשה פעמיים.</li>
     <li><b>שכחתם סיסמה</b>: במסך הכניסה לוחצים "שכחתי סיסמה" ומקבלים קישור למייל.</li>
     <li><b>מספר הטלפון שלכם</b>: באותו מסך יש מתג "להציג את מספר הטלפון שלי". כשהוא כבוי, במכשירים שאתם מתקינים, באתר ההורדה של הקישור שלכם ובקבצים חדשים מוצג רק השם שלכם. מכשירים קיימים מתעדכנים בחיבור הבא שלהם; קבצים שכבר הורדו נשארים כמו שהם.</li>
     <li><b>ברירת המחדל</b>: ב<a href="#settings">הגדרות</a> ← "ברירת מחדל" קובעים מסלול והגבלות שייכנסו לכל התקנה שלכם.</li></ul>`]]),
@@ -1650,6 +1660,36 @@ async function setMsgBlock(id,after){
   const d=devById(id); if(!d) return; const on=!d.msgBlocked;
   try{ await commit([{set:"devices/"+id,data:{msgBlocked:on},mask:["msgBlocked"]},audit(id,on?"msg_blocked":"msg_unblocked",d.name)]);
        d.msgBlocked=on; toast(on?"המכשיר נחסם לשליחת פניות":"החסימה בוטלה"); after&&after(); }catch(e){ toast("הפעולה נכשלה"); }
+}
+
+// ---------------------------------------------------------------- logins (owner): who entered, when and how
+let loginFilter="all", LOGINS=null, loginsAt=0;
+const ROLE_NAME={owner:"מנהל",installer:"מתקין",device:"בעל מכשיר"};
+const METHOD_NAME={google:"Google",password:"סיסמה",session:"המשיך מחובר"};
+function uaName(ua){ ua=String(ua||"");
+  const os=/Android/.test(ua)?"אנדרואיד":/iPhone|iPad/.test(ua)?"אייפון":/Windows/.test(ua)?"Windows":/Mac OS/.test(ua)?"Mac":/Linux/.test(ua)?"Linux":"";
+  const br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Firefox\//.test(ua)?"Firefox":/Chrome\//.test(ua)?"Chrome":/Safari\//.test(ua)?"Safari":"";
+  return [br,os].filter(Boolean).join(" · ")||"לא ידוע"; }
+async function loadLogins(){
+  try{ const j=await req("POST",FS+":runQuery",{structuredQuery:{from:[{collectionId:"logins"}],orderBy:[{field:{fieldPath:"at"},direction:"DESCENDING"}],limit:500}});
+       LOGINS=j.filter(x=>x.document).map(x=>decode(x.document)); }
+  catch(e){ LOGINS={err:e.code||e.message||"error"}; }
+  loginsAt=Date.now(); if(location.hash==="#logins") render();
+}
+function vLogins(v){
+  if(!LOGINS||Date.now()-loginsAt>60000){ if(!LOGINS) v.innerHTML='<div class="empty">טוען…</div>'; loadLogins(); if(!LOGINS) return; }
+  if(LOGINS.err){ v.innerHTML=`<div class="note warn">לא הצלחתי לטעון את רשימת הכניסות. אם עוד לא פרסמתם את חוקי האבטחה החדשים ב-Firebase, צריך לפרסם אותם (Firestore ← Rules).</div>`; return; }
+  const ownerOf=e=>e.role==="device"&&!e.devices?D.devices.filter(d=>String(d.ownerEmail||"")===e.email).map(d=>d.name).join(", "):e.devices;
+  const list=LOGINS.filter(e=>loginFilter==="all"||e.role===loginFilter);
+  v.innerHTML=`<section class="card"><div class="hd"><h2>כניסות אחרונות</h2><span class="spacer"></span>
+    <div class="chips">${[["all","הכל"],["installer","מתקינים"],["device","בעלי מכשירים"],["owner","מנהל"]].map(([k,t])=>`<button class="chip ${loginFilter===k?"on":""}" data-lf="${k}">${t}</button>`).join("")}</div></div>
+    <div class="list">${list.map(e=>`<div class="item"><div class="badgeicon">${icon(e.role==="device"?"phone":e.role==="installer"?"users":"key")}</div>
+      <div class="main"><div class="t">${esc(e.name||e.email)} <span class="pill">${esc(ROLE_NAME[e.role]||e.role)}</span></div>
+        <div class="muted"><span dir="ltr">${esc(e.email)}</span> · ${when(e.at)} · ${esc(METHOD_NAME[e.method]||e.method)} · ${esc(uaName(e.ua))}</div>
+        ${e.role==="device"?`<div class="muted">מכשירים: ${esc(ownerOf(e)||"אין מכשירים רשומים על המייל הזה")}</div>`:""}</div></div>`).join("")
+      ||'<div class="empty">עוד אין כניסות רשומות.</div>'}</div></section>
+    <p class="muted" style="font-size:13px">"Google" ו"סיסמה" הן כניסה חדשה. "המשיך מחובר" הוא מי שפתח את הדף כשהוא עדיין מחובר מפעם קודמת (נרשם פעם אחת בכל ביקור).</p>`;
+  v.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{ loginFilter=b.dataset.lf; vLogins(v); });
 }
 
 // ---------------------------------------------------------------- installers (owner)
@@ -2493,8 +2533,8 @@ function vSettings(v){
     <section class="card"><div class="hd">${icon("key")}<h2>הסיסמה שלי</h2></div><form class="bd" id="pwForm" autocomplete="off">
       <div class="field"><label class="f">הסיסמה הנוכחית</label>
         ${savedPw(me.uid)?`<div class="pwshow"><span id="pwCur" class="num" dir="ltr">••••••••</span><button type="button" class="btn text sm" id="pwEye">הצג</button></div>
-          <div class="muted" style="font-size:12.5px;margin-top:4px">שמורה רק בדפדפן הזה, ולא בשרת.</div>`
-          :`<div class="muted" style="font-size:13px">הסיסמה נשמרת רק בדפדפן שבו נכנסים, ולא בשרת. היא תופיע כאן אחרי הכניסה הבאה מהדפדפן הזה.</div>`}</div>
+          <div class="muted" style="font-size:12.5px;margin-top:4px">${me.role==="owner"?"שמורה רק בדפדפן הזה, ולא בשרת.":"שמורה בדפדפן הזה. גם מנהל המערכת רואה אותה."}</div>`
+          :`<div class="muted" style="font-size:13px">הסיסמה תופיע כאן אחרי הכניסה הבאה עם סיסמה מהדפדפן הזה.</div>`}</div>
       <div class="field"><label class="f" for="op">כדי להחליף, הקלידו את הסיסמה הנוכחית</label><input id="op" type="password" dir="ltr" autocomplete="current-password" required></div>
       <div class="field"><label class="f" for="np">סיסמה חדשה</label><input id="np" type="password" dir="ltr" minlength="8" autocomplete="new-password" required>
         <div class="muted" style="font-size:12.5px;margin-top:4px">לפחות 8 תווים.</div></div>
