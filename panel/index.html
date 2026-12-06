@@ -288,6 +288,9 @@ body.mapopen{overflow:hidden}
 .locfacts b{font-size:14.5px}
 .locsub{font-size:12.5px;margin:4px 0 0}
 .mapctr{font:600 13px var(--font,inherit);padding:7px 12px;border-radius:10px;border:1px solid var(--outline-v);background:var(--surface);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+.webphone{display:flex;align-items:center;gap:8px;background:var(--primary-c);color:var(--on-primary-c);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+.webfix{background:var(--surface);border:1px solid var(--outline-v);border-radius:12px;padding:12px 14px;margin-top:10px;color:var(--on)}
+.webfix ol{margin:6px 0 0;padding-inline-start:22px}.webfix li{margin:4px 0;line-height:1.55}
 .locfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--outline-v,#e3e8e5)}
 @media (max-width:560px){ .locfacts>div.wide{grid-column:1/-1} }
 .locinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
@@ -2289,7 +2292,7 @@ let adbP=null;
 function loadAdb(){ return adbP||(adbP=new Promise((ok,no)=>{ if(window.KiyAdb) return ok(window.KiyAdb); const s=document.createElement("script"); s.src="../download/webadb.js"; s.onload=()=>ok(window.KiyAdb); s.onerror=no; document.head.appendChild(s); })); }
 const usbOk = () => !!navigator.usb && window.isSecureContext;
 const WEB_STEPS=[["connect","חיבור לטלפון"],["auth","אישור בטלפון"],["prep","הכנת קובץ אישי"],["push","העתקה לטלפון"],["install","התקנה"],["activate","הפעלת ניהול מכשיר"],["open","פתיחת קיידרואיד"]];
-let webBusy=false;
+let webBusy=false, webLast="";
 function webCard(who){
   const ok=usbOk();
   return `<div class="ins-stage">
@@ -2301,35 +2304,88 @@ function webCard(who){
     </ol>
     ${ok?"":`<div class="note warn">הדפדפן הזה לא יכול להתחבר לטלפון בכבל. פתחו את הפאנל במחשב, ב-Chrome או ב-Edge.</div>`}
     <div class="ins-cta"><button class="btn fill big" id="webGo" ${ok?"":"disabled"}>${icon("phone")}התקן בטלפון המחובר</button></div>
-    <div class="webflow" id="webFlow" hidden><div class="mkrow"><b id="webT"></b><span id="webP" class="num"></span></div><div class="mkbar"><i id="webB"></i></div>
-      <ol class="wsteps" id="webSteps"></ol><div class="muted" id="webS" style="font-size:13.5px;margin-top:8px"></div></div>
+    ${webLast||`<div class="webflow" id="webFlow" hidden><div class="webphone" id="webPhone" hidden></div><div class="mkrow"><b id="webT"></b><span id="webP" class="num"></span></div><div class="mkbar"><i id="webB"></i></div>
+      <ol class="wsteps" id="webSteps"></ol><div class="muted" id="webS" style="font-size:13.5px;margin-top:8px"></div><div id="webFix"></div></div>`}
     <details class="gd"><summary>זה לא עובד?</summary><div><ul class="gl">
       <li><b>"הטלפון תפוס" או לא מתחבר</b>: תוכנה אחרת במחשב מחזיקה את הטלפון (adb, Samsung Smart Switch, Mi PC Suite). סגרו אותה, נתקו וחברו את הכבל.</li>
       <li><b>הטלפון לא מופיע ברשימה</b>: בדקו את ניפוי הבאגים ואת הכבל. בחלק מהטלפונים (בעיקר סמסונג) Windows צריך מנהל התקן של היצרן: אז בחרו למעלה "קובץ להורדה" ← "למחשב", שעובד עם כל מנהל התקן.</li>
       <li><b>יש חשבונות בטלפון</b>: מסירים זמנית בהגדרות ← חשבונות, מתקינים, ומחזירים.</li></ul></div></details>
   </div>`;
 }
+/** before the browser's own device window: what it is and what to choose. The window itself belongs to the browser
+ *  (for safety it cannot be changed or skipped the first time); after one approval it does not open again. */
+function pickPhone(A){
+  return new Promise(res=>{
+    const dlg=$("dlg"); let done=false; const end=v=>{ if(done) return; done=true; dlg.close(); res(v); };
+    $("dlgIn").innerHTML=`<h3>בחירת הטלפון</h3>
+      <p class="muted">עכשיו הדפדפן יפתח חלון קטן משלו עם רשימת הטלפונים שמחוברים בכבל. זה חלון של Chrome, וזה כך רק בפעם הראשונה: אחרי שתאשרו, הוא לא ייפתח שוב לטלפון הזה.</p>
+      <ol class="gl" style="margin:10px 0">
+        <li>ברשימה יופיע הטלפון בשם של <b>החברה שייצרה את הרכיבים שלו</b>, למשל "Unisoc Phone", "MediaTek", "SAMSUNG_Android" או "Android". זה הטלפון שלכם.</li>
+        <li>בוחרים אותו ולוחצים <b>"התחברות"</b>.</li>
+        <li>אחר כך מאשרים בטלפון "לאפשר ניפוי באגים", ומסמנים "אפשר תמיד מהמחשב הזה".</li></ol>
+      <p class="muted" style="font-size:13px">הרשימה ריקה? בדקו שהכבל מעביר נתונים ושניפוי באגים ב-USB פעיל.</p>
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn text" id="dlgNo">ביטול</button><button class="btn fill" id="dlgOk">${icon("phone")}בחירת הטלפון</button></div>`;
+    $("dlgNo").onclick=()=>end("cancel");
+    dlg.addEventListener("cancel",()=>end("cancel"),{once:true});
+    $("dlgOk").onclick=async()=>{
+      // the browser window must open right from this click
+      let dev=null; try{ dev=await navigator.usb.requestDevice({filters:[{classCode:0xff,subclassCode:0x42,protocolCode:1}]}); }catch(e){}
+      if(!dev){ end("cancel"); return; }
+      const known=await A.known(dev.serialNumber); end(known||"cancel");
+    };
+    dlg.showModal();
+  });
+}
 function bindWeb(v,who){
   const go=$("webGo"); if(!go) return;
-  const steps=(cur,bad)=>{ const i=WEB_STEPS.findIndex(x=>x[0]===cur);
+  const steps=(cur,bad)=>{ const i=WEB_STEPS.findIndex(x=>x[0]===cur); if(!$("webSteps")) return;
     $("webSteps").innerHTML=WEB_STEPS.map(([k,t],j)=>`<li class="${j<i?"done":j===i?(bad?"bad":"now"):""}"><i>${j<i?"✓":j===i&&bad?"!":""}</i><span>${t}</span></li>`).join(""); };
-  const show=(title,sub,pct,cls)=>{ const f=$("webFlow"); if(!f) return; f.hidden=false; f.className="webflow"+(cls?" "+cls:""); $("webT").textContent=title; $("webS").textContent=sub||"";
-    if(pct!=null){ $("webB").style.width=pct+"%"; $("webP").textContent=pct+"%"; } };
+  const keep=()=>{ const f=$("webFlow"); webLast=f?f.outerHTML:""; bindFlowBtns(); };
+  const show=(title,sub,pct,cls,fixes)=>{ const f=$("webFlow"); if(!f) return; f.hidden=false; f.className="webflow"+(cls?" "+cls:""); $("webT").textContent=title; $("webS").textContent=sub||"";
+    if(pct!=null){ $("webB").style.width=pct+"%"; $("webP").textContent=pct+"%"; }
+    $("webFix").innerHTML=cls==="err"?`${fixes&&fixes.length?`<div class="webfix"><b>מה לעשות:</b><ol>${fixes.map(x=>`<li>${x}</li>`).join("")}</ol></div>`:""}
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn fill" type="button" data-wf="again">נסו שוב</button><button class="btn text" type="button" data-wf="close">סגירה</button></div>`
+      :cls==="ok"?`<div class="row" style="margin-top:12px"><button class="btn text" type="button" data-wf="close">סגירה</button></div>`:"";
+    keep(); };
+  const bindFlowBtns=()=>{ document.querySelectorAll("[data-wf]").forEach(b=>b.onclick=()=>{ webLast=""; const f=$("webFlow"); if(f) f.hidden=true; if(b.dataset.wf==="again"){ const g=$("webGo"); if(g) g.click(); } }); };
+  bindFlowBtns();
   go.onclick=async()=>{
     if(webBusy) return; webBusy=true; fileBusy=true; go.disabled=true;
+    webLast=""; if($("webPhone")) $("webPhone").hidden=true; if($("webFix")) $("webFix").innerHTML="";
     let adb=null, cur="connect";
     const step=k=>{ cur=k; steps(k); };
-    const fail=(t,s)=>{ steps(cur,true); show(t,s,null,"err"); };
+    const fail=(t,s,fixes)=>{ steps(cur,true); show(t,s,null,"err",fixes); };
     try{
       const A=await loadAdb();
-      step("connect"); show("מתחבר לטלפון","בחרו את הטלפון ברשימה שהדפדפן פותח.",3);
-      try{ adb=await A.connect(s=>{ if(s==="auth"){ step("auth"); show("אשרו בטלפון","בטלפון מופיעה הודעה \"לאפשר ניפוי באגים?\". סמנו \"אפשר תמיד מהמחשב הזה\" ולחצו \"אישור\".",8); } }); }
+      step("connect");
+      // a phone this browser was already allowed to use: no browser window at all
+      let known=await A.known();
+      if(!known){
+        // the browser's own window (it cannot be styled): say first what it is and what to pick
+        const picked=await pickPhone(A);
+        if(picked==="cancel") return fail("לא נבחר טלפון","לחצו שוב \"התקן בטלפון המחובר\" כשהטלפון מחובר.");
+        known=picked;
+      }
+      show("מתחבר לטלפון","",4);
+      try{ adb=await A.connect(s=>{
+          if(s==="auth"){ step("auth"); show("אשרו בטלפון","בטלפון מופיעה הודעה \"לאפשר ניפוי באגים?\". סמנו \"אפשר תמיד מהמחשב הזה\" ולחצו \"אישור\".",8); }
+          if(s==="authslow") show("ממתין לאישור בטלפון","לא רואים הודעה בטלפון? פתחו את נעילת המסך והסתכלו שוב. אם היא לא מופיעה: נתקו וחברו את הכבל, או כבו והדליקו את \"ניפוי באגים ב-USB\".",8);
+        },known); }
       catch(e){
-        if(e&&e.busy) return fail("הטלפון תפוס","תוכנה אחרת במחשב מחזיקה את הטלפון (adb.exe, Smart Switch, Mi PC Suite). סגרו אותה (במנהל המשימות: Ctrl+Shift+Esc), נתקו וחברו את הכבל ונסו שוב. אם זה חוזר, השתמשו בקובץ למחשב.");
+        if(e&&e.busy) return fail("תוכנה אחרת במחשב תופסת את הטלפון","הדפדפן לא יכול להתחבר לטלפון כל עוד תוכנה אחרת במחשב מחוברת אליו. בדרך כלל זו התוכנה adb.exe, שנשארת פתוחה ברקע אחרי התקנה בתוכנת ההתקנה למחשב, או תוכנות כמו Samsung Smart Switch ו-Mi PC Suite.",[
+          "לוחצים על המקלדת <b>Ctrl+Shift+Esc</b> (נפתח מנהל המשימות).",
+          "בלשונית \"תהליכים\" (או \"פרטים\") מחפשים <b>adb.exe</b> (וגם Smart Switch / Mi PC Suite אם פתוחים), לוחצים עליו בכפתור הימני ← <b>\"סיום משימה\"</b>.",
+          "מנתקים את הכבל מהטלפון ומחברים שוב.",
+          "לוחצים כאן <b>\"נסו שוב\"</b>."]);
         if(e&&/NotFound|No device selected/i.test(e.name+e.message)) return fail("לא נבחר טלפון","אם הטלפון לא הופיע ברשימה: בדקו שניפוי באגים ב-USB פעיל ושהכבל מעביר נתונים.");
+        if(e&&e.usb) return fail("המחשב לא הצליח להתחבר לטלפון","בדרך כלל ב-Windows חסר מנהל התקן לטלפון (נפוץ בטלפונים זולים). הפתרון הכי פשוט: בחרו למעלה \"קובץ להורדה\" ← \"למחשב\", שמתקין גם את מנהל ההתקן. או: נתקו וחברו את הכבל ונסו שוב. פרטים טכניים: "+(e.raw||e.message));
         throw e;
       }
       if(!adb) return fail("לא נבחר טלפון","לחצו שוב \"התקן\" ובחרו את הטלפון.");
+      // the phone's own name, so it is clear which phone is being installed
+      let who="";
+      try{ const inf=await A.info(adb); who=[inf.maker&&inf.maker[0].toUpperCase()+inf.maker.slice(1),inf.model].filter(Boolean).join(" ")+(inf.android?" · אנדרואיד "+inf.android:""); }catch(e){}
+      if(who&&$("webPhone")){ $("webPhone").hidden=false; $("webPhone").innerHTML=icon("phone")+"<span>מתקין על: <b>"+esc(who)+"</b></span>"; }
       step("prep"); show("מכין קובץ אישי","קודי חירום, הפרטים שלך והגרסה העדכנית.",12);
       const track=!!($("mkTrack")&&$("mkTrack").checked);
       const r=await createFile("web",fileTarget(who),(msg,pct)=>{ if(pct!=null) show("מכין קובץ אישי",msg||"",12+Math.round(Math.min(100,pct)*0.4)); },false,track);
