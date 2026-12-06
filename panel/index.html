@@ -291,6 +291,7 @@ body.mapopen{overflow:hidden}
 .webphone{display:flex;align-items:center;gap:8px;background:var(--primary-c);color:var(--on-primary-c);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}
 .webfix{background:var(--surface);border:1px solid var(--outline-v);border-radius:12px;padding:12px 14px;margin-top:10px;color:var(--on)}
 .webfix ol{margin:6px 0 0;padding-inline-start:22px}.webfix li{margin:4px 0;line-height:1.55}
+.quota{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:3000;max-width:min(640px,calc(100vw - 32px));box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .locfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--outline-v,#e3e8e5)}
 @media (max-width:560px){ .locfacts>div.wide{grid-column:1/-1} }
 .locinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
@@ -669,7 +670,7 @@ auth.onAuthStateChanged(async u=>{
   $("whoAv").textContent=(me.role==="owner"?"מ":String(me.name||"?").trim().charAt(0));
   if(!location.hash) history.replaceState(null,"","#overview");
   logEntry(me.role);
-  render(); await load(); pollT=setInterval(()=>{ if(!draft) load(); },15000);
+  render(); await load(); pollT=setInterval(tick,30000);
   if(me.role==="installer"&&(mustChangePw||savedPw(me.uid)===DEFAULT_PW)){ forceNewPw(); }
   else if(me.role==="installer"&&!me.firstLoginAt){
     me.firstLoginAt=Date.now();
@@ -787,6 +788,42 @@ window.addEventListener("hashchange",()=>{
 });
 window.addEventListener("beforeunload",e=>{ if(draft){ e.preventDefault(); e.returnValue=""; } });
 
+/** Reading from the server costs from a daily free quota (50,000 reads), and every document read counts. So:
+ *  nothing is read while the tab is in the background; every 30 seconds only the reports that changed are read;
+ *  everything is read again every 5 minutes, when coming back to the tab, and after every action. */
+let lastCore=0, lastExtras=0, repSince=0;
+async function tick(){
+  if(!me||document.hidden||draft) return;
+  if(Date.now()-lastCore>5*60000) return load();
+  return lightLoad();
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&me&&loaded&&Date.now()-lastCore>30000) load(); });
+async function lightLoad(){
+  if(loading||!me) return; loading=true;
+  try{
+    let reps;
+    if(me.role==="owner") reps=await queryGt("reports","updatedAt",repSince);
+    else reps=await query("reports","installerId",me.uid);
+    reps.forEach(r=>{ D.reports[r._id]=r; if((r.updatedAt||0)>repSince) repSince=r.updatedAt; });
+  }catch(e){ loadErr(e); }
+  loading=false; afterLoad();
+}
+async function queryGt(col,field,since){
+  const j=await req("POST",FS+":runQuery",{structuredQuery:{from:[{collectionId:col}],
+    where:{fieldFilter:{field:{fieldPath:field},op:"GREATER_THAN",value:{integerValue:String(since||0)}}},limit:500}});
+  return j.filter(x=>x.document).map(x=>decode(x.document));
+}
+function loadErr(e){
+  console.error(e);
+  if(e&&e.code===429) quotaNote(true); else toast("לא הצלחתי לטעון נתונים מהשרת.");
+}
+/** the daily free quota is used up: say so plainly, with when it comes back */
+function quotaNote(on){
+  let n=$("quotaNote");
+  if(!on){ if(n) n.remove(); return; }
+  if(!n){ n=document.createElement("div"); n.id="quotaNote"; n.className="note warn quota"; document.body.appendChild(n); }
+  n.innerHTML="<b>המכסה היומית החינמית של השרת נגמרה.</b> הנתונים לא נטענים עד שהיא מתחדשת, כל יום ב-10:00 בבוקר (שעון ישראל). אין צורך לעשות כלום: הפאנל יחזור לעבוד לבד. הטלפונים ממשיכים לסנן כרגיל.";
+}
 async function load(){
   if(loading||!me) return; loading=true;
   const asked=Date.now();
@@ -800,16 +837,19 @@ async function load(){
     if(own){
       const [msgs,insts,pub,prof]=await Promise.all([listAll("messages"),listAll("installers"),getDoc("config/public"),getDoc("config/ownerProfile")]);
       D.messages=msgs.sort((a,b)=>b.createdAt-a.createdAt); D.installers=insts; D.config=pub||{}; D.ownerProfile=prof?parse(prof.json):null;
-      backfillCodeProfiles(); backfillOwnerEmails(); ensureReleasePool(); ensurePublicStock(); loadPublicLog();
+      if(Date.now()-lastExtras>10*60000){ lastExtras=Date.now(); backfillCodeProfiles(); backfillOwnerEmails(); ensureReleasePool(); ensurePublicStock(); loadPublicLog(); }
     }
     else{
       D.config=(await getDoc("config/public").catch(()=>null))||{};
       const inst=await getDoc("installers/"+me.uid).catch(()=>null);
       if(inst){ me.canRelease=inst.canRelease!==false; me.canDelete=inst.canDelete===true; }
     }
-    loaded=true; D.askedAt=asked;
-  }catch(e){ console.error(e); toast("לא הצלחתי לטעון נתונים מהשרת."); }
-  loading=false;
+    loaded=true; D.askedAt=asked; lastCore=Date.now(); quotaNote(false);
+    repSince=Math.max(0,...Object.values(D.reports).map(r=>r.updatedAt||0));
+  }catch(e){ loadErr(e); }
+  loading=false; afterLoad();
+}
+function afterLoad(){
   // redraw only when something changed (or every 2 minutes, for "seen X minutes ago"), keeping the scroll position:
   // a redraw of the same data made the page jump
   let sig=""; try{ sig=JSON.stringify([D.devices,D.reports,D.requests,D.messages,D.installers,D.config,D.secrets&&Object.keys(D.secrets)],(k,v)=>k==="liveUntil"?undefined:v); }catch(e){}
@@ -1385,6 +1425,9 @@ async function livePoll(){
   if(!LIVE) return;
   if(location.hash!=="#device/"+encodeURIComponent(LIVE.id)){ liveStop(false); return; } // left the page: the phone stops by itself
   if(document.hidden) return;
+  // while live, this one device is read every 15 seconds (stopped in another tab?)
+  if(Date.now()-(LIVE.devRead||0)>15000){ const id=LIVE.id; LIVE.devRead=Date.now();
+    getDoc("devices/"+id).then(x=>{ const d=devById(id); if(x&&d){ d.liveUntil=x.liveUntil; d.liveBy=x.liveBy; } if(LIVE&&LIVE.id===id) LIVE.devSeen=Date.now(); }).catch(()=>{}); }
   let loc=null; try{ loc=await getDoc("locations/"+LIVE.id); }catch(e){ return; }
   if(!LIVE) return;
   const fresh=loc&&loc.live===true&&loc.liveAt>=LIVE.started-15000&&Date.now()-loc.liveAt<30000;
@@ -1427,7 +1470,7 @@ function liveResume(d){
 setInterval(()=>{ const m=/^#device\/(.+)$/.exec(location.hash); if(!m||!D||!D.devices) return;
   const d=devById(decodeURIComponent(m[1])); if(!d) return;
   if(!LIVE) liveResume(d);
-  else if(LIVE.id===d._id&&!(d.liveUntil>Date.now())&&(D.askedAt||0)>(LIVE.wrote||0)+2000) liveStop(false); },5000);
+  else if(LIVE.id===d._id&&!(d.liveUntil>Date.now())&&Math.max(D.askedAt||0,LIVE.devSeen||0)>(LIVE.wrote||0)+2000) liveStop(false); },5000);
 function bindLive(d,resumed){ if(!resumed) setTimeout(()=>liveResume(d),0); const b=$("liveBtn"); if(b) b.onclick=()=>{ if(LIVE&&LIVE.id===d._id) liveStop(true); else { if(LIVE) liveStop(true); liveStart(d); } }; }
 
 /** lock times: the phone is usable only inside the window (gemach loans); kept on the phone, works offline */
