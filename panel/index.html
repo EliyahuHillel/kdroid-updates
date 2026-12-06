@@ -789,7 +789,11 @@ async function load(){
   // a redraw of the same data made the page jump
   let sig=""; try{ sig=JSON.stringify([D.devices,D.reports,D.requests,D.messages,D.installers,D.config,D.secrets&&Object.keys(D.secrets)],(k,v)=>k==="liveUntil"?undefined:v); }catch(e){}
   const changed=sig!==lastSig||Date.now()-lastFull>120000;
-  if(!draft&&!typing&&!fileBusy&&changed){ lastSig=sig; renderKeep(); } else renderTabs();
+  if(!draft&&!typing&&!fileBusy&&changed){ lastSig=sig; renderKeep(); }
+  else { renderTabs();
+    // the location is not part of the page data: on a device page with a map, update its point
+    const m=/^#device\/(.+)$/.exec(location.hash), d=m&&devById(decodeURIComponent(m[1]));
+    if(d&&d.track&&$("locBox")&&!(LIVE&&LIVE.id===d._id)) fillLocation(d); }
 }
 let lastSig="", lastFull=0;
 /** redraws the page and puts back where the user was: scroll positions, open sections */
@@ -1256,31 +1260,48 @@ async function drawLoc(d,loc){
     <div class="muted" style="font-size:12.5px">בדיקה אחרונה: ${ago(loc.checkedAt)} · במפה: ${hist.length===1?"המיקום האחרון":hist.length+" המיקומים האחרונים"}</div>`:'<div class="muted">אין עדיין נקודת מיקום.</div>'}`;
   if(!has) return;
   try{
-    const L=await loadLeaflet(); if(!$("map")) return;
+    const L=await loadLeaflet(); const ph=$("map"); if(!ph) return;
+    // the same device's map is kept across redraws (the page redraws when any device reports): its zoom and
+    // position stay where the owner left them; only the points are updated
+    if(GM&&GM.id===d._id&&GM.el){
+      ph.replaceWith(GM.el); GM.map.invalidateSize();
+      if(GM.key!==loc.lat+","+loc.lng+","+(loc.hist||"")){ drawPoints(GM,loc,hist); }
+      if(LIVE&&LIVE.id===d._id) liveDraw();
+      return;
+    }
+    if(GM&&GM.map){ try{ GM.map.remove(); }catch(e){} }
     const m=L.map("map",{attributionControl:true}).setView([loc.lat,loc.lng],15);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
-    const pts=hist.map(h=>[h[0],h[1]]);
-    if(pts.length>1) L.polyline(pts,{color:"#006c51",weight:3,opacity:.55}).addTo(m);
-    hist.slice(0,-1).forEach(h=>L.circleMarker([h[0],h[1]],{radius:3,color:"#006c51",weight:1,fillOpacity:.5}).addTo(m).bindTooltip(when(h[3])));
-    const ring=L.circle([loc.lat,loc.lng],{radius:Math.max(10,loc.acc||10),color:"#b3261e",weight:1,fillOpacity:.12}).addTo(m);
-    const dot=L.circleMarker([loc.lat,loc.lng],{radius:8,color:"#fff",weight:3,fillColor:"#b3261e",fillOpacity:1}).addTo(m).bindTooltip("המיקום האחרון: "+when(loc.at));
-    GM={L,map:m,ring,dot,line:null,id:d._id};
+    GM={L,map:m,el:ph,line:null,id:d._id,pts:L.layerGroup().addTo(m)};
+    // following the live location stops once the owner moves the map himself
+    m.on("dragstart",()=>{ if(GM&&GM.map===m) GM.follow=false; });
+    drawPoints(GM,loc,hist);
     if(LIVE&&LIVE.id===d._id) liveDraw();
   }catch(e){ const mp=$("map"); if(mp) mp.outerHTML='<div class="note info">לא הצלחנו לטעון את המפה. אפשר לפתוח את המיקום בגוגל מפות.</div>'; }
+}
+function drawPoints(G,loc,hist){
+  const L=G.L; G.pts.clearLayers(); G.key=loc.lat+","+loc.lng+","+(loc.hist||"");
+  const pts=hist.map(h=>[h[0],h[1]]);
+  if(pts.length>1) L.polyline(pts,{color:"#006c51",weight:3,opacity:.55}).addTo(G.pts);
+  hist.slice(0,-1).forEach(h=>L.circleMarker([h[0],h[1]],{radius:3,color:"#006c51",weight:1,fillOpacity:.5}).addTo(G.pts).bindTooltip(when(h[3])));
+  G.ring=L.circle([loc.lat,loc.lng],{radius:Math.max(10,loc.acc||10),color:"#b3261e",weight:1,fillOpacity:.12}).addTo(G.pts);
+  G.dot=L.circleMarker([loc.lat,loc.lng],{radius:8,color:"#fff",weight:3,fillColor:"#b3261e",fillOpacity:1}).addTo(G.pts).bindTooltip("המיקום האחרון: "+when(loc.at));
 }
 // ---------------------------------------------------------------- live location (owner, tracked devices)
 // While the owner watches, the phone sends its location every second. The panel keeps asking (liveUntil, 3 minutes
 // ahead, renewed every minute while this page is open and visible); when the page closes, the phone stops by itself.
 let GM=null, LIVE=null;
-const LIVE_AHEAD=180000;
+const LIVE_AHEAD=180000, LIVE_UNSEEN=30*60000;
+let liveNote="";
+document.addEventListener("visibilitychange",()=>{ if(LIVE&&!document.hidden) LIVE.seen=Date.now(); });
 function liveBarHtml(d){
   const on=LIVE&&LIVE.id===d._id;
   return `<button class="btn ${on?"danger":"fill"} sm" id="liveBtn">${on?"עצירת המיקום החי":icon("pin")+"מיקום חי"}</button>
-    <span class="livestat" id="liveStat">${on?(LIVE.msg||"ממתין לטלפון…"):"המיקום מתעדכן כל שנייה, כל עוד העמוד פתוח"}</span>`;
+    <span class="livestat${!on&&liveNote?" warn":""}" id="liveStat">${on?(LIVE.msg||"ממתין לטלפון…"):(liveNote||"המיקום מתעדכן כל שנייה, כל עוד העמוד פתוח")}</span>`;
 }
 function liveStatus(t,cls){ if(LIVE){ LIVE.msg=t; } const el=$("liveStat"); if(el){ el.textContent=t; el.className="livestat"+(cls?" "+cls:""); } }
 async function liveStart(d){
-  LIVE={id:d._id,started:Date.now(),wrote:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
+  liveNote=""; LIVE={id:d._id,started:Date.now(),seen:Date.now(),wrote:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
   try{ await commit([{set:"devices/"+d._id,data:{liveUntil:Date.now()+LIVE_AHEAD,liveBy:"admin"},mask:["liveUntil","liveBy"]}]); }
   catch(e){ LIVE=null; toast("ההפעלה נכשלה"); return; }
   LIVE.poll=setInterval(livePoll,2000); LIVE.ext=setInterval(liveExtend,60000);
@@ -1288,7 +1309,10 @@ async function liveStart(d){
   livePoll();
 }
 async function liveExtend(){
-  if(!LIVE||LIVE.keep===false||document.hidden||location.hash!=="#device/"+encodeURIComponent(LIVE.id)) return;
+  if(!LIVE||LIVE.keep===false||location.hash!=="#device/"+encodeURIComponent(LIVE.id)) return;
+  // the page stays open in the background: live goes on for up to 30 minutes without anyone looking at it
+  if(!document.hidden) LIVE.seen=Date.now();
+  else if(Date.now()-(LIVE.seen||LIVE.started)>LIVE_UNSEEN){ liveNote="המיקום החי נעצר אחרי 30 דקות שבהן העמוד לא היה מול העיניים. אפשר להפעיל אותו שוב."; liveStop(true); return; }
   LIVE.wrote=Date.now();
   try{ await commit([{set:"devices/"+LIVE.id,data:{liveUntil:Date.now()+LIVE_AHEAD,liveBy:"admin"},mask:["liveUntil","liveBy"]}]); }catch(e){}
 }
@@ -1307,7 +1331,7 @@ async function livePoll(){
   const fresh=loc&&loc.live===true&&loc.liveAt>=LIVE.started-15000&&Date.now()-loc.liveAt<30000;
   if(!fresh){
     const w=Math.round((Date.now()-LIVE.started)/1000);
-    if(w>100) liveStatus("הטלפון עוד לא משדר. ייתכן שאין לו אינטרנט או קליטת מיקום, או שמותקנת בו גרסה ישנה (צריך 0.9.9.84 ומעלה).","warn");
+    if(w>100) liveStatus("הטלפון לא משדר: ייתכן שהוא כבוי, בלי אינטרנט או בלי קליטת מיקום."+(loc&&loc.at?" המיקום האחרון שלו: "+ago(loc.at)+".":"")+" המיקום החי ימשיך לחכות לו.","warn");
     else liveStatus(loc&&loc.live&&loc.liveAt?"החיבור לטלפון נקטע, ממתין…":"ממתין שהטלפון יתחיל לשדר (עד דקה)…");
     return;
   }
@@ -1326,14 +1350,14 @@ function liveDraw(){
   try{
     GM.dot.setLatLng(p); GM.ring.setLatLng(p); GM.ring.setRadius(Math.max(5,loc.acc||5));
     if(!GM.line) GM.line=GM.L.polyline(LIVE.trail,{color:"#b3261e",weight:4,opacity:.8}).addTo(GM.map); else GM.line.setLatLngs(LIVE.trail);
-    if(!GM.map.getBounds().pad(-0.2).contains(p)) GM.map.panTo(p);
+    if(GM.follow!==false&&!GM.map.getBounds().pad(-0.2).contains(p)) GM.map.panTo(p);
   }catch(e){}
 }
 /** live location already on for this device (started in another tab, or before a refresh): show it and keep it on */
 function liveResume(d){
   if(LIVE||!d||!(d.liveUntil>Date.now())||location.hash!=="#device/"+encodeURIComponent(d._id)) return;
   // started from the personal area: watch along without taking it over (it stays on that page's limit)
-  LIVE={id:d._id,started:Date.now()-LIVE_AHEAD,wrote:Date.now(),trail:[],msg:"מתחבר למיקום החי…",keep:d.liveBy!=="user"};
+  LIVE={id:d._id,started:Date.now()-LIVE_AHEAD,seen:Date.now(),wrote:Date.now(),trail:[],msg:"מתחבר למיקום החי…",keep:d.liveBy!=="user"};
   LIVE.poll=setInterval(livePoll,2000); LIVE.ext=setInterval(liveExtend,60000);
   const b=$("liveBar"); if(b){ b.innerHTML=liveBarHtml(d); bindLive(d,true); }
   liveExtend(); livePoll();

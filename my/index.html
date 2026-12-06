@@ -332,12 +332,21 @@ function loadLeaflet(){ return leafletP||(leafletP=new Promise((ok,no)=>{ const 
 async function drawMap(d){
   const loc=LOC[d._id]; if(!loc||loc.lat==null) return;
   try{ const L=await loadLeaflet(), el=$("map_"+d._id); if(!el) return;
+    // the page redraws every minute: the same map is put back, so its zoom and position stay
+    const old=MAPS[d._id];
+    if(old&&old.el){ el.replaceWith(old.el); old.el.id="map_"+d._id; old.m.invalidateSize(); mapPoints(old,loc); if(LIVE&&LIVE.id===d._id) liveDraw(); return; }
     const m=L.map(el).setView([loc.lat,loc.lng],15); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
-    const hist=parse(loc.hist)||[]; if(hist.length>1) L.polyline(hist.map(h=>[h[0],h[1]]),{color:"#006c51",weight:3,opacity:.5}).addTo(m);
-    const ring=L.circle([loc.lat,loc.lng],{radius:Math.max(10,loc.acc||10),color:"#b3261e",weight:1,fillOpacity:.12}).addTo(m);
-    const dot=L.circleMarker([loc.lat,loc.lng],{radius:8,color:"#fff",weight:3,fillColor:"#b3261e",fillOpacity:1}).addTo(m);
-    MAPS[d._id]={L,m,ring,dot,line:null}; if(LIVE&&LIVE.id===d._id) liveDraw();
+    const M=MAPS[d._id]={L,m,el,line:null,pts:L.layerGroup().addTo(m)};
+    m.on("dragstart",()=>{ M.follow=false; });
+    mapPoints(M,loc); if(LIVE&&LIVE.id===d._id) liveDraw();
   }catch(e){ const el=$("map_"+d._id); if(el) el.outerHTML='<div class="note">לא הצלחנו לטעון את המפה. אפשר לפתוח את המיקום בגוגל מפות.</div>'; }
+}
+function mapPoints(M,loc){
+  const key=loc.lat+","+loc.lng+","+(loc.hist||""); if(M.key===key) return; M.key=key;
+  const L=M.L, hist=parse(loc.hist)||[]; M.pts.clearLayers();
+  if(hist.length>1) L.polyline(hist.map(h=>[h[0],h[1]]),{color:"#006c51",weight:3,opacity:.5}).addTo(M.pts);
+  M.ring=L.circle([loc.lat,loc.lng],{radius:Math.max(10,loc.acc||10),color:"#b3261e",weight:1,fillOpacity:.12}).addTo(M.pts);
+  M.dot=L.circleMarker([loc.lat,loc.lng],{radius:8,color:"#fff",weight:3,fillColor:"#b3261e",fillOpacity:1}).addTo(M.pts);
 }
 const AHEAD=150000;
 async function liveStart(d){
@@ -378,7 +387,7 @@ async function livePoll(){
 function liveDraw(){ const M=LIVE&&MAPS[LIVE.id]; if(!M||!LIVE.loc||!$("map_"+LIVE.id)) return; const p=[LIVE.loc.lat,LIVE.loc.lng];
   try{ M.dot.setLatLng(p); M.ring.setLatLng(p); M.ring.setRadius(Math.max(5,LIVE.loc.acc||5));
     if(!M.line) M.line=M.L.polyline(LIVE.trail,{color:"#b3261e",weight:4,opacity:.8}).addTo(M.m); else M.line.setLatLngs(LIVE.trail);
-    if(!M.m.getBounds().pad(-0.2).contains(p)) M.m.panTo(p); }catch(e){} }
+    if(M.follow!==false&&!M.m.getBounds().pad(-0.2).contains(p)) M.m.panTo(p); }catch(e){} }
 </script>
 </body>
 </html>
