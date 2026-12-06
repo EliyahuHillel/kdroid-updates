@@ -764,6 +764,7 @@ window.addEventListener("beforeunload",e=>{ if(draft){ e.preventDefault(); e.ret
 
 async function load(){
   if(loading||!me) return; loading=true;
+  const asked=Date.now();
   try{
     const own=me.role==="owner";
     const [devs,reps,reqs]=await Promise.all([
@@ -781,7 +782,7 @@ async function load(){
       const inst=await getDoc("installers/"+me.uid).catch(()=>null);
       if(inst){ me.canRelease=inst.canRelease!==false; me.canDelete=inst.canDelete===true; }
     }
-    loaded=true;
+    loaded=true; D.askedAt=asked;
   }catch(e){ console.error(e); toast("לא הצלחתי לטעון נתונים מהשרת."); }
   loading=false;
   // redraw only when something changed (or every 2 minutes, for "seen X minutes ago"), keeping the scroll position:
@@ -1279,20 +1280,21 @@ function liveBarHtml(d){
 }
 function liveStatus(t,cls){ if(LIVE){ LIVE.msg=t; } const el=$("liveStat"); if(el){ el.textContent=t; el.className="livestat"+(cls?" "+cls:""); } }
 async function liveStart(d){
-  LIVE={id:d._id,started:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
-  try{ await commit([{set:"devices/"+d._id,data:{liveUntil:Date.now()+LIVE_AHEAD},mask:["liveUntil"]}]); }
+  LIVE={id:d._id,started:Date.now(),wrote:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
+  try{ await commit([{set:"devices/"+d._id,data:{liveUntil:Date.now()+LIVE_AHEAD,liveBy:"admin"},mask:["liveUntil","liveBy"]}]); }
   catch(e){ LIVE=null; toast("ההפעלה נכשלה"); return; }
   LIVE.poll=setInterval(livePoll,2000); LIVE.ext=setInterval(liveExtend,60000);
   const b=$("liveBar"); if(b){ b.innerHTML=liveBarHtml(d); bindLive(d); }
   livePoll();
 }
 async function liveExtend(){
-  if(!LIVE||document.hidden||location.hash!=="#device/"+encodeURIComponent(LIVE.id)) return;
-  try{ await commit([{set:"devices/"+LIVE.id,data:{liveUntil:Date.now()+LIVE_AHEAD},mask:["liveUntil"]}]); }catch(e){}
+  if(!LIVE||LIVE.keep===false||document.hidden||location.hash!=="#device/"+encodeURIComponent(LIVE.id)) return;
+  LIVE.wrote=Date.now();
+  try{ await commit([{set:"devices/"+LIVE.id,data:{liveUntil:Date.now()+LIVE_AHEAD,liveBy:"admin"},mask:["liveUntil","liveBy"]}]); }catch(e){}
 }
 function liveStop(tell){
   if(!LIVE) return; const id=LIVE.id; clearInterval(LIVE.poll); clearInterval(LIVE.ext); LIVE=null;
-  if(tell) commit([{set:"devices/"+id,data:{liveUntil:0},mask:["liveUntil"]}]).catch(()=>{});
+  if(tell){ const dd=devById(id); if(dd) dd.liveUntil=0; commit([{set:"devices/"+id,data:{liveUntil:0},mask:["liveUntil"]}]).catch(()=>{}); }
   if(GM&&GM.line){ try{ GM.map.removeLayer(GM.line); }catch(e){} GM.line=null; }
   const d=devById(id), b=$("liveBar"); if(b&&d){ b.innerHTML=liveBarHtml(d); bindLive(d); }
 }
@@ -1327,7 +1329,21 @@ function liveDraw(){
     if(!GM.map.getBounds().pad(-0.2).contains(p)) GM.map.panTo(p);
   }catch(e){}
 }
-function bindLive(d){ const b=$("liveBtn"); if(b) b.onclick=()=>{ if(LIVE&&LIVE.id===d._id) liveStop(true); else { if(LIVE) liveStop(true); liveStart(d); } }; }
+/** live location already on for this device (started in another tab, or before a refresh): show it and keep it on */
+function liveResume(d){
+  if(LIVE||!d||!(d.liveUntil>Date.now())||location.hash!=="#device/"+encodeURIComponent(d._id)) return;
+  // started from the personal area: watch along without taking it over (it stays on that page's limit)
+  LIVE={id:d._id,started:Date.now()-LIVE_AHEAD,wrote:Date.now(),trail:[],msg:"מתחבר למיקום החי…",keep:d.liveBy!=="user"};
+  LIVE.poll=setInterval(livePoll,2000); LIVE.ext=setInterval(liveExtend,60000);
+  const b=$("liveBar"); if(b){ b.innerHTML=liveBarHtml(d); bindLive(d,true); }
+  liveExtend(); livePoll();
+}
+// every few seconds: pick up a live location started elsewhere, and stop when it was stopped elsewhere
+setInterval(()=>{ const m=/^#device\/(.+)$/.exec(location.hash); if(!m||!D||!D.devices) return;
+  const d=devById(decodeURIComponent(m[1])); if(!d) return;
+  if(!LIVE) liveResume(d);
+  else if(LIVE.id===d._id&&!(d.liveUntil>Date.now())&&(D.askedAt||0)>(LIVE.wrote||0)+2000) liveStop(false); },5000);
+function bindLive(d,resumed){ if(!resumed) setTimeout(()=>liveResume(d),0); const b=$("liveBtn"); if(b) b.onclick=()=>{ if(LIVE&&LIVE.id===d._id) liveStop(true); else { if(LIVE) liveStop(true); liveStart(d); } }; }
 
 /** lock times: the phone is usable only inside the window (gemach loans); kept on the phone, works offline */
 const schLockedNow=s=>{ if(!s||!s.on) return false; const n=Date.now(); return (s.from&&n<s.from)||(s.until&&n>=s.until); };

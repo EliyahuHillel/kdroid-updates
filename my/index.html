@@ -219,6 +219,10 @@ async function load(){
     await Promise.all(DEV.map(async d=>{ REP[d._id]=await getDoc("reports/"+d._id).catch(()=>null); if(d.track) LOC[d._id]=await getDoc("locations/"+d._id).catch(()=>null); }));
   }catch(e){ console.error(e); $("list").innerHTML='<div class="empty">לא הצלחנו לטעון את המכשירים. נסו לרענן.</div>'; return; }
   render();
+  // live location already on (another tab, or before a refresh): show it again
+  if(!LIVE){ const d=DEV.find(x=>x.liveUntil>Date.now()); if(d) liveWatch(d,d.liveBy==="user"); }
+  // stopped elsewhere
+  else { const d=DEV.find(x=>x._id===LIVE.id); if(d&&!(d.liveUntil>Date.now())&&Date.now()-LIVE.wrote>5000) liveStop(false); }
 }
 
 function render(){
@@ -337,12 +341,25 @@ async function drawMap(d){
 }
 const AHEAD=150000;
 async function liveStart(d){
-  LIVE={id:d._id,started:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
+  // the system owner is already watching it: just watch along (asking again would put it on the daily limit)
+  if(d.liveUntil>Date.now()&&d.liveBy==="admin"){ liveWatch(d,false); return; }
+  LIVE={id:d._id,started:Date.now(),wrote:Date.now(),trail:[],msg:"ממתין שהטלפון יתחיל לשדר (עד דקה)…"};
   try{ await setFields(d._id,{liveUntil:Date.now()+AHEAD,liveBy:"user"}); }catch(e){ LIVE=null; toast("ההפעלה נכשלה"); return; }
-  LIVE.poll=setInterval(livePoll,3000); LIVE.ext=setInterval(()=>{ if(LIVE&&!document.hidden) setFields(LIVE.id,{liveUntil:Date.now()+AHEAD,liveBy:"user"}).catch(()=>{}); },60000);
+  liveTimers(true);
   render();
 }
-function liveStop(tell){ if(!LIVE) return; const id=LIVE.id; clearInterval(LIVE.poll); clearInterval(LIVE.ext); LIVE=null; if(tell) setFields(id,{liveUntil:0,liveBy:"user"}).catch(()=>{}); render(); }
+/** follow a live location that is already on; keep it on only if it is this page's kind (asked from the personal area) */
+function liveWatch(d,keep){
+  LIVE={id:d._id,started:Date.now()-AHEAD,wrote:Date.now(),trail:[],msg:"מתחבר למיקום החי…",keep};
+  liveTimers(keep); tab[d._id]="loc"; render(); livePoll();
+}
+function liveTimers(keep){
+  LIVE.poll=setInterval(livePoll,3000);
+  LIVE.ext=keep?setInterval(()=>{ if(LIVE&&!document.hidden){ LIVE.wrote=Date.now(); setFields(LIVE.id,{liveUntil:Date.now()+AHEAD,liveBy:"user"}).catch(()=>{}); } },60000):null;
+}
+function liveStop(tell){ if(!LIVE) return; const id=LIVE.id, mine=LIVE.keep!==false; clearInterval(LIVE.poll); clearInterval(LIVE.ext); LIVE=null;
+  const dd=DEV.find(x=>x._id===id); if(dd&&tell&&mine) dd.liveUntil=0;
+  if(tell&&mine) setFields(id,{liveUntil:0,liveBy:"user"}).catch(()=>{}); render(); }
 function liveMsg(t,cls){ if(LIVE) LIVE.msg=t; const el=$("ls_"+(LIVE?LIVE.id:"")); if(el){ el.textContent=t; el.className="livestat"+(cls?" "+cls:""); } }
 async function livePoll(){
   if(!LIVE||document.hidden) return; const loc=await getDoc("locations/"+LIVE.id).catch(()=>null); if(!LIVE) return;
