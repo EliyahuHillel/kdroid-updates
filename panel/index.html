@@ -287,6 +287,7 @@ body.mapopen{overflow:hidden}
 .locfacts small{color:var(--on-variant);font-size:12px}
 .locfacts b{font-size:14.5px}
 .locsub{font-size:12.5px;margin:4px 0 0}
+.mapctr{font:600 13px var(--font,inherit);padding:7px 12px;border-radius:10px;border:1px solid var(--outline-v);background:var(--surface);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
 .locfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--outline-v,#e3e8e5)}
 @media (max-width:560px){ .locfacts>div.wide{grid-column:1/-1} }
 .locinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
@@ -1297,7 +1298,7 @@ async function drawLoc(d,loc){
     // position stay where the owner left them; only the points are updated
     if(keepMap){
       ph.replaceWith(GM.el); GM.map.invalidateSize();
-      if(GM.key!==loc.lat+","+loc.lng+","+(loc.hist||"")){ drawPoints(GM,loc,hist); }
+      if(GM.key!==loc.lat+","+loc.lng+","+(loc.hist||"")){ drawPoints(GM,loc,hist); if(GM.follow!==false) GM.map.panTo([loc.lat,loc.lng],{animate:true}); }
       if(LIVE&&LIVE.id===d._id) liveDraw();
       return;
     }
@@ -1307,8 +1308,14 @@ async function drawLoc(d,loc){
     GM={L,map:m,el:ph,line:null,id:d._id,pts:L.layerGroup().addTo(m)};
     // a click on the map shows that point's coordinates
     m.on("click",e=>{ L.popup().setLatLng(e.latlng).setContent(`<div dir="ltr" style="font:600 13px/1.4 monospace">${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}</div>`).openOn(m); });
-    // following the live location stops once the owner moves the map himself
-    m.on("dragstart",()=>{ if(GM&&GM.map===m) GM.follow=false; });
+    // following the phone stops once the owner drags the map himself; a button centers it again
+    const ctr=L.control({position:"topright"});
+    ctr.onAdd=()=>{ const b=L.DomUtil.create("button","mapctr"); b.type="button"; b.innerHTML="מרכוז על המכשיר"; b.hidden=true;
+      L.DomEvent.disableClickPropagation(b);
+      b.onclick=()=>{ const G=GM; if(!G||G.map!==m) return; G.follow=true; b.hidden=true; const pt=G.dot&&G.dot.getLatLng(); if(pt) m.panTo(pt,{animate:true}); };
+      return b; };
+    ctr.addTo(m);
+    m.on("dragstart",()=>{ if(GM&&GM.map===m){ GM.follow=false; const b=m.getContainer().querySelector(".mapctr"); if(b) b.hidden=false; } });
     drawPoints(GM,loc,hist);
     if(LIVE&&LIVE.id===d._id) liveDraw();
   }catch(e){ const mp=$("map"); if(mp) mp.outerHTML='<div class="note info">לא הצלחנו לטעון את המפה. אפשר לפתוח את המיקום בגוגל מפות.</div>'; }
@@ -1400,7 +1407,8 @@ function liveDraw(){
   try{
     GM.dot.setLatLng(p); GM.ring.setLatLng(p); GM.ring.setRadius(Math.max(5,loc.acc||5));
     if(!GM.line) GM.line=GM.L.polyline(LIVE.trail,{color:"#b3261e",weight:4,opacity:.8}).addTo(GM.map); else GM.line.setLatLngs(LIVE.trail);
-    if(GM.follow!==false&&!GM.map.getBounds().pad(-0.2).contains(p)) GM.map.panTo(p);
+    // the map keeps the phone in the middle (unless the owner moved the map; the "center" button brings it back)
+    if(GM.follow!==false) GM.map.panTo(p,{animate:true,duration:0.6});
   }catch(e){}
 }
 /** live location already on for this device (started in another tab, or before a refresh): show it and keep it on */
