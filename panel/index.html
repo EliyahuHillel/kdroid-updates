@@ -532,6 +532,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const parse = s => { try { return JSON.parse(s||"null"); } catch(e){ return null; } };
 const ICON = {
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
   book:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M9 7h7M9 11h5"/>',
   shield:'<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -1407,7 +1408,7 @@ function bindOpen(d){
 function schedCard(d){
   if(me.role!=="owner") return "";
   const s=parse(d.schedule)||{};
-  return `<section class="card" id="schedCard"><div class="hd">${icon("key")}<h2>זמני נעילה</h2>${s.on?`<span class="pill ${schLockedNow(s)?"wait":"active"}">${schLockedNow(s)?"נעול עכשיו":"פתוח עכשיו"}</span>`:""}</div><div class="bd">
+  return `<section class="card" id="schedCard"><div class="hd">${icon("clock")}<h2>זמני נעילה</h2>${s.on?`<span class="pill ${schLockedNow(s)?"wait":"active"}">${schLockedNow(s)?"נעול עכשיו":"פתוח עכשיו"}</span>`:""}</div><div class="bd">
     <p class="muted" style="margin-top:0">המכשיר פתוח רק בזמנים שקבעתם. מחוץ להם הוא ננעל לבד, גם בלי אינטרנט, ונפתח שוב בזמן. מתאים לתקופת השאלה של גמ"ח.</p>
     ${s.on?`<div class="note info" style="margin-bottom:12px">${s.from?"פתוח מ-"+when(s.from)+" ":""}${s.until?"עד "+when(s.until):""}</div>`:""}
     <div class="row" style="gap:12px;flex-wrap:wrap">
@@ -1430,7 +1431,7 @@ function bindSched(d){
     await commit([{set:"devices/"+d._id,data:{schedule:JSON.stringify({on:false,at:Date.now()})},mask:["schedule"]}]); load(); });
 }
 function bindGemach(d){
-  bindLive(d); bindSched(d);
+  bindLive(d);
   const id=d._id, ownName=D.config.ownerName||"", ownPhone=D.config.ownerPhone||"";
   const setLost=async L=>{ await commit([{set:"devices/"+id,data:{lost:JSON.stringify(L)},mask:["lost"]},audit(id,L.on?"lost_on":"lost_off",L.on?"":"")]); load(); };
   if($("trackOn")) $("trackOn").onclick=()=>confirmDlg("הפעלת איתור במכשיר","המכשיר ישלח את המיקום שלו כל 30 דקות, ותוכל לסמן אותו כאבד. מכשיר שלא הותקן מקובץ גמ\"ח לא הציג למשתמש הסבר על כך בנעילה, לכן הפעל רק במכשיר של הגמ\"ח ויידע את השואל.","הפעלת איתור",async()=>{
@@ -1504,6 +1505,7 @@ function vDevice(id){
   const mode=pol.filter_mode||st.filter_mode, released=d.status==="released";
   const tabs=[["filter","סינון והגדרות","shield",!released],["info","פרטים","phone",true],["emergency","קוד חירום","key",!released],
     ["location",'מיקום'+(isLost(d)?' <span class="tdot"></span>':""),"pin",own&&!released],
+    ["times","זמני נעילה","clock",own&&!released],
     ["requests","בקשות"+(myReqs.filter(r=>r.status==="open").length?' <span class="count">'+myReqs.filter(r=>r.status==="open").length+'</span>':""),"inbox",true],
     ["manage","ניהול","gear",true],["log","יומן","edit",own]].filter(t=>t[3]);
   if(!tabs.some(t=>t[0]===devTab)) devTab=tabs[0][0];
@@ -1544,7 +1546,8 @@ function vDevice(id){
         <button class="btn fill" id="emBtn" style="width:100%">צור קוד</button>
         <div id="emOut" hidden style="margin-top:14px"><div class="muted" style="text-align:center">הקריאו למשתמש:</div><div class="bigcode num" id="emCode"></div></div>
       </div></section>`,
-    location:()=>gemachCard(d)+schedCard(d),
+    location:()=>gemachCard(d),
+    times:()=>schedCard(d),
     requests:()=>`<section class="card"><div class="hd">${icon("inbox")}<h2>בקשות מהמכשיר</h2></div>
         <div class="list">${myReqs.map(reqItem).join("")||'<div class="empty">אין בקשות מהמכשיר</div>'}</div></section>`,
     manage:()=>`<section class="card"><div class="acts">
@@ -1616,6 +1619,7 @@ function vDevice(id){
     await deleteDevices([d]); draft=null; location.hash="#devices"; load(); });
   fillIcons();
   if(own&&devTab==="location") bindGemach(d);
+  if(own&&devTab==="times") bindSched(d);
   if(own&&devTab==="log") query("audit","deviceId",id).then(list=>{ const el=$("auditList"); if(!el) return;
     list.sort((a,b)=>b.at-a.at); el.innerHTML=list.slice(0,40).map(a=>`<div class="item"><div class="main"><div class="t">${esc(auditText(a))}</div><div class="muted">${esc(a.byName||"")} · ${when(a.at)}</div></div></div>`).join("")||'<div class="empty">אין שינויים עדיין</div>'; }).catch(()=>{});
 }
