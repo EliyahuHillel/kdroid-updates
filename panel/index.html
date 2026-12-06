@@ -234,14 +234,14 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .rowact{width:1%;white-space:nowrap;text-align:left}
 .bulkdel{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px dashed var(--line,#ddd);border-radius:12px}
 @media (max-width:720px){ table.cards td.rowact{text-align:start} table.cards td.rowact:empty{display:none} }
-.mkprog{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2,#f1f5f3);border:1px solid var(--line,#e3e8e5)}
+.mkprog{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--variant);border:1px solid var(--line,#e3e8e5)}
 .mkrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:8px}
 .mkbar{height:8px;border-radius:8px;background:rgba(0,0,0,.08);overflow:hidden}
 .mkbar i{display:block;height:100%;width:0;border-radius:8px;background:var(--primary,#006c51);transition:width .3s}
 .guide{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
 .gtoc{position:sticky;top:12px;display:flex;flex-direction:column;gap:2px;background:var(--surface,#fff);border:1px solid var(--line,#e3e8e5);border-radius:16px;padding:10px}
 .gtoc a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;color:inherit;text-decoration:none;font-size:14px}
-.gtoc a:hover{background:var(--surface-2,#f1f5f3)}
+.gtoc a:hover{background:var(--variant)}
 .gtoc a b{width:24px;height:24px;border-radius:8px;background:var(--primary-container,#d6efe4);color:var(--primary,#006c51);display:grid;place-items:center;font-size:12.5px;flex:none}
 .gbody{display:grid;gap:16px;min-width:0}
 .gsec{scroll-margin-top:12px}
@@ -270,24 +270,43 @@ details.gd[open] summary::after{content:"−"}
 details.gd>div{padding:0 14px 12px;font-size:14px}details.gd ol{padding-inline-start:20px;display:grid;gap:4px;margin:0 0 8px}
 @media (max-width:900px){ .guide{grid-template-columns:1fr} .gtoc{position:static;flex-direction:row;flex-wrap:wrap} .gtoc a{font-size:13px;padding:6px 8px} .gcols{grid-template-columns:1fr} .gtable td:first-child{white-space:normal} }
 .locmap{height:300px;border-radius:14px;overflow:hidden;border:1px solid var(--line,#e3e8e5);margin-bottom:10px;direction:ltr}
+.loctool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.loctool .livebar{margin:0;flex:1;min-width:220px}
+.loctool-end{display:flex;gap:8px;flex-wrap:wrap}
+.mapwrap{position:relative}
+.mapwrap .mapbar{display:none}
+.mapwrap.full{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;padding:10px;gap:10px}
+.mapwrap.full .locmap{flex:1;height:auto;margin:0}
+.mapwrap.full .mapbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mapwrap .mapbar .spacer{flex:1}
+body.mapopen{overflow:hidden}
+.locfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:2px 0 6px}
+.locfacts>div{background:var(--surface-hi);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.locfacts>div.wide{grid-column:span 2;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px}
+.locfacts>div.wide small{width:100%}
+.locfacts small{color:var(--on-variant);font-size:12px}
+.locfacts b{font-size:14.5px}
+.locsub{font-size:12.5px;margin:4px 0 0}
+.locfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--outline-v,#e3e8e5)}
+@media (max-width:560px){ .locfacts>div.wide{grid-column:1/-1} }
 .locinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .lostcard{border-color:#f0b8b2!important}
 .lostcard>.hd{background:#fdecea}
 .pill.lostpill{background:#b3261e;color:#fff}
 .pill.trackpill{background:#e9f1fd;color:#173f7a}
 .lostmsgs{display:grid;gap:8px;margin-top:12px}
-.lostmsgs .lm{padding:10px 12px;border-radius:12px;background:var(--surface-2,#f1f5f3)}
+.lostmsgs .lm{padding:10px 12px;border-radius:12px;background:var(--variant)}
 .lostmsgs .lm small{color:var(--muted,#5b6862)}
 .gemopt{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line,#e3e8e5);cursor:pointer}
 .gemopt input{margin-top:4px;accent-color:var(--primary,#006c51);width:17px;height:17px}
 .gemopt b{display:block}.gemopt .muted{font-size:13px}
-.pwshow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2,#f1f5f3);font-size:16px;letter-spacing:1px}
+.pwshow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--variant);font-size:16px;letter-spacing:1px}
 .pwshow span{flex:1}
 .webcard{border-color:#bfe3d3}
 .webcard>.hd{background:linear-gradient(90deg,rgba(0,108,81,.08),transparent)}
 .webhow{margin:4px 0 14px;padding-inline-start:20px;display:grid;gap:6px;font-size:14px}
 .btn.big{padding:13px 24px;font-size:16px}
-.webflow{margin-top:14px;padding:14px;border-radius:14px;background:var(--surface-2,#f1f5f3);border:1px solid var(--line,#e3e8e5)}
+.webflow{margin-top:14px;padding:14px;border-radius:14px;background:var(--variant);border:1px solid var(--line,#e3e8e5)}
 .webflow.ok{background:#e6f4ec;border-color:#bfe3d3}.webflow.err{background:#fdecea;border-color:#f3c7c3}
 .wsteps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
 .wsteps li{display:flex;gap:10px;align-items:center;color:var(--muted,#5b6862)}
@@ -532,6 +551,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const parse = s => { try { return JSON.parse(s||"null"); } catch(e){ return null; } };
 const ICON = {
+  expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
   book:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M9 7h7M9 11h5"/>',
@@ -1223,13 +1243,15 @@ function gemachCard(d){
     <button class="btn tonal" id="trackOn">${icon("pin")}הפעלת איתור במכשיר הזה</button></div></section>`;
   return `<section class="card ${lost?"lostcard":""}" id="gemCard"><div class="hd">${icon("pin")}<h2>${lost?"המכשיר במצב אבד":"מיקום המכשיר"}</h2>
       ${lost?'<span class="pill lostpill">אבד</span>':'<span class="pill active">איתור פעיל</span>'}</div><div class="bd">${oldNote}
-    <div class="livebar" id="liveBar">${liveBarHtml(d)}</div>
+    <div class="loctool"><div class="livebar" id="liveBar">${liveBarHtml(d)}</div>
+      <div class="loctool-end"><button class="btn tonal sm" id="mapFull" type="button">${icon("expand")}מסך מלא</button>
+        <a class="btn tonal sm" id="gmapLink" target="_blank" rel="noopener" href="#">${icon("link")}גוגל מפות</a></div></div>
     <div id="locBox"><div class="empty">טוען מיקום…</div></div>
     ${lost?`<div class="lostmsgs">${(L.msgs||[]).slice().reverse().map(m=>`<div class="lm"><div>${esc(m.t)}</div><small>${when(m.at)}</small></div>`).join("")||'<div class="muted">עוד לא נשלחו הודעות.</div>'}</div>
       <div class="field" style="margin-top:12px"><label class="f" for="lostMsg">הודעה חדשה למסך הטלפון</label><textarea id="lostMsg" rows="2" maxlength="300" placeholder="למשל: מי שמצא, נא להתקשר. יש פרס למוצא."></textarea></div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn fill" id="lostSend">${icon("chat")}שליחת ההודעה</button><span style="flex:1"></span><button class="btn out" id="lostOff">המכשיר נמצא: שחרור הנעילה</button></div>
       <p class="muted" style="margin:10px 0 0;font-size:13px">הנעילה וההודעות מגיעות לטלפון בחיבור הבא שלו, תוך 15 דקות לכל היותר. במצב אבד הטלפון בודק כל דקה ושולח את המיקום שלו כל 2 דקות.</p>`
-    :`<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn danger fill" id="lostOn">${icon("alert")}סימון כאבד ונעילה</button><span style="flex:1"></span><button class="btn text sm" id="trackOff">כיבוי האיתור</button></div>`}
+    :`<div class="locfoot"><button class="btn danger fill" id="lostOn">${icon("alert")}סימון כאבד ונעילה</button><button class="btn text sm" id="trackOff">כיבוי האיתור</button></div>`}
   </div></section>`;
 }
 let leafletP=null;
@@ -1254,17 +1276,26 @@ async function drawLoc(d,loc){
   if(!loc){ box.innerHTML='<div class="note info">עוד לא התקבל מיקום. המכשיר ישלח אותו בחיבור הבא שלו, תוך 15 דקות לכל היותר.</div>'; return; }
   const hist=(()=>{ try{ return JSON.parse(loc.hist||"[]"); }catch(e){ return []; } })();
   const has=loc.lat!=null&&loc.lng!=null;
+  const keepMap=GM&&GM.id===d._id&&GM.el&&has;
   box.innerHTML=`${loc.state&&loc.state!=="ok"&&LOC_STATE[loc.state]?`<div class="note warn" style="margin-bottom:10px">${esc(LOC_STATE[loc.state])}</div>`:""}
-    ${has?`<div id="map" class="locmap"></div>
-    <div class="locinfo"><span>עודכן <b>${ago(loc.at)}</b> · דיוק של כ-${loc.acc||"?"} מטר${loc.battery>=0?` · סוללה <span dir="ltr">${loc.battery}%</span>`:""}</span>
-      <a class="btn tonal sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}">${icon("link")}פתיחה בגוגל מפות</a></div>
-    <div class="muted" style="font-size:12.5px">בדיקה אחרונה: ${ago(loc.checkedAt)} · במפה: ${hist.length===1?"המיקום האחרון":hist.length+" המיקומים האחרונים"}</div>`:'<div class="muted">אין עדיין נקודת מיקום.</div>'}`;
+    ${has?`<div class="mapwrap" id="mapWrap"><div id="map" class="locmap"></div>
+        <div class="mapbar"><span class="num" dir="ltr" id="mapCoord">${coordTxt(loc)}</span><button class="btn tonal sm" type="button" id="mapCopy2">העתקה</button><span class="spacer"></span><button class="btn fill sm" type="button" id="mapExit">סגירת מסך מלא</button></div></div>
+    <div class="locfacts">
+      <div><small>עודכן</small><b id="locUpd">${ago(loc.at)}</b></div>
+      <div><small>דיוק</small><b id="locAcc">כ-${loc.acc||"?"} מטר</b></div>
+      ${loc.battery>=0?`<div><small>סוללה</small><b dir="ltr">${loc.battery}%</b></div>`:""}
+      <div class="wide"><small>נ.צ</small><b class="num" dir="ltr" id="locCoord">${coordTxt(loc)}</b><button class="btn text sm" type="button" id="mapCopy">העתקה</button></div>
+    </div>
+    <div class="muted locsub">בדיקה אחרונה: ${ago(loc.checkedAt)} · במפה: ${hist.length===1?"המיקום האחרון":hist.length+" המיקומים האחרונים"} · לחיצה על המפה מראה את הנ.צ של הנקודה</div>`:'<div class="muted">אין עדיין נקודת מיקום.</div>'}`;
+  const gl=$("gmapLink"); if(gl){ if(has){ gl.href=gmapUrl(loc); gl.hidden=false; } else gl.hidden=true; }
+  const fb=$("mapFull"); if(fb) fb.hidden=!has;
+  bindMapBox(loc);
   if(!has) return;
   try{
     const L=await loadLeaflet(); const ph=$("map"); if(!ph) return;
     // the same device's map is kept across redraws (the page redraws when any device reports): its zoom and
     // position stay where the owner left them; only the points are updated
-    if(GM&&GM.id===d._id&&GM.el){
+    if(keepMap){
       ph.replaceWith(GM.el); GM.map.invalidateSize();
       if(GM.key!==loc.lat+","+loc.lng+","+(loc.hist||"")){ drawPoints(GM,loc,hist); }
       if(LIVE&&LIVE.id===d._id) liveDraw();
@@ -1274,12 +1305,29 @@ async function drawLoc(d,loc){
     const m=L.map("map",{attributionControl:true}).setView([loc.lat,loc.lng],15);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
     GM={L,map:m,el:ph,line:null,id:d._id,pts:L.layerGroup().addTo(m)};
+    // a click on the map shows that point's coordinates
+    m.on("click",e=>{ L.popup().setLatLng(e.latlng).setContent(`<div dir="ltr" style="font:600 13px/1.4 monospace">${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}</div>`).openOn(m); });
     // following the live location stops once the owner moves the map himself
     m.on("dragstart",()=>{ if(GM&&GM.map===m) GM.follow=false; });
     drawPoints(GM,loc,hist);
     if(LIVE&&LIVE.id===d._id) liveDraw();
   }catch(e){ const mp=$("map"); if(mp) mp.outerHTML='<div class="note info">לא הצלחנו לטעון את המפה. אפשר לפתוח את המיקום בגוגל מפות.</div>'; }
 }
+let MAPFULL=false;
+window.addEventListener("hashchange",()=>{ if(MAPFULL){ MAPFULL=false; document.body.classList.remove("mapopen"); } });
+const coordTxt=loc=>Number(loc.lat).toFixed(6)+", "+Number(loc.lng).toFixed(6);
+const gmapUrl=loc=>"https://www.google.com/maps/search/?api=1&query="+loc.lat+","+loc.lng;
+function bindMapBox(loc){
+  const copy=()=>{ const t=$("locCoord")?$("locCoord").textContent:coordTxt(loc); navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("הנ.צ הועתק: "+t)).catch(()=>toast(t)); };
+  if($("mapCopy")) $("mapCopy").onclick=copy; if($("mapCopy2")) $("mapCopy2").onclick=copy;
+  const full=on=>{ const w=$("mapWrap"); if(!w) return; MAPFULL=on; w.classList.toggle("full",on); document.body.classList.toggle("mapopen",on);
+    if($("mapFull")) $("mapFull").innerHTML=icon("expand")+(on?"הקטנה":"מסך מלא");
+    setTimeout(()=>{ try{ GM&&GM.map.invalidateSize(); }catch(e){} },60); };
+  if($("mapFull")) $("mapFull").onclick=()=>full(!($("mapWrap")&&$("mapWrap").classList.contains("full")));
+  if($("mapExit")) $("mapExit").onclick=()=>full(false);
+  if(MAPFULL) full(true);
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("mapWrap")&&$("mapWrap").classList.contains("full")){ $("mapExit").click(); } });
 function drawPoints(G,loc,hist){
   const L=G.L; G.pts.clearLayers(); G.key=loc.lat+","+loc.lng+","+(loc.hist||"");
   const pts=hist.map(h=>[h[0],h[1]]);
@@ -1341,8 +1389,9 @@ async function livePoll(){
   LIVE.loc=loc; locCache[LIVE.id]=Object.assign({},locCache[LIVE.id]||{},loc);
   const sec=Math.max(0,Math.round((Date.now()-loc.liveAt)/1000));
   liveStatus("● חי · עודכן לפני "+(sec<2?"שנייה":sec+" שניות")+(loc.speed>=0?" · "+loc.speed+" קמ\"ש":"")+" · דיוק "+(loc.acc||"?")+" מטר","on");
-  const li=document.querySelector("#locBox .locinfo span"); if(li) li.innerHTML=`<b>מיקום חי</b> · דיוק של כ-${loc.acc||"?"} מטר`;
-  const ga=document.querySelector("#locBox .locinfo a"); if(ga) ga.href="https://www.google.com/maps/search/?api=1&query="+loc.lat+","+loc.lng;
+  if($("locUpd")) $("locUpd").textContent="עכשיו (חי)"; if($("locAcc")) $("locAcc").textContent="כ-"+(loc.acc||"?")+" מטר";
+  if($("locCoord")) $("locCoord").textContent=coordTxt(loc); if($("mapCoord")) $("mapCoord").textContent=coordTxt(loc);
+  if($("gmapLink")) $("gmapLink").href=gmapUrl(loc);
   liveDraw();
 }
 function liveDraw(){
@@ -1485,7 +1534,9 @@ function managedCard(st){
 function vDevice(id){
   const v=$("view"), d=devById(id);
   if(!d){ v.innerHTML='<a class="back" href="#devices">'+icon("back")+' חזרה למכשירים</a><div class="empty">המכשיר לא נמצא</div>'; return; }
-  if(devTabId!==id){ devTabId=id; devTab=d.status==="released"?"info":"filter"; }
+  if(devTabId!==id){ devTabId=id; devTab=d.status==="released"?"info":"filter";
+    // after a refresh: back on the tab the owner was on
+    try{ const st=JSON.parse(sessionStorage.getItem("kd.devTab")||"null"); if(st&&st.id===id) devTab=st.tab; }catch(e){} }
   const own=me.role==="owner";
   const st=stateOf(id)||{}, apps=appsOf(id), s=statusOf(d), myReqs=D.requests.filter(r=>r.deviceId===id);
   const openReq=myReqs.find(r=>r.status==="open");
@@ -1586,7 +1637,7 @@ function vDevice(id){
   </section>
   <div class="dbody">${body[devTab]()}</div>`;
 
-  v.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{ devTab=b.dataset.dt; vDevice(id); });
+  v.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{ devTab=b.dataset.dt; try{ sessionStorage.setItem("kd.devTab",JSON.stringify({id,tab:devTab})); }catch(e){} vDevice(id); });
   if($("usbBtn")) $("usbBtn").onclick=()=>usbWizard({d});
   v.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{ mark().filter_mode=r.value; vDevice(id); });
   v.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{ mark().settings[c.dataset.k]=c.checked; vDevice(id); });
