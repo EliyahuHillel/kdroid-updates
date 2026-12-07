@@ -2182,9 +2182,15 @@ async function fetchFile(path,onPct){
   for(const u of ["../"+path+"?t="+Date.now(), RAW+path+"?t="+Date.now()]){
     try{
       const r=await fetch(u,{cache:"no-store"}); if(!r.ok){ last=new Error("http "+r.status); continue; }
+      // a site that does not have the file answers with its home page (Cloudflare: files over 25 MB are not
+      // published there): not the file, try the next source
+      if(!/\.html?$/.test(path)&&/text\/html/i.test(r.headers.get("content-type")||"")){ last=new Error("not on this site"); continue; }
       const total=+r.headers.get("content-length")||0, rd=r.body.getReader(), parts=[]; let got=0;
       for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length; if(onPct&&total) onPct(Math.min(99,Math.round(got*100/total))); }
-      const out=new Uint8Array(got); let q=0; parts.forEach(x=>{out.set(x,q);q+=x.length;}); return out;
+      const out=new Uint8Array(got); let q=0; parts.forEach(x=>{out.set(x,q);q+=x.length;});
+      // an app or zip file starts with "PK"
+      if(/\.(bin|apk|zip)$/.test(path)&&!(out[0]===0x50&&out[1]===0x4b)){ last=new Error("not an apk"); continue; }
+      return out;
     }catch(e){ last=e; }
   }
   throw last||new Error("download");
