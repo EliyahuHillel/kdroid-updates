@@ -1663,6 +1663,7 @@ function vDevice(id){
             <label class="toggle"><input type="checkbox" id="msgBlk" ${d.msgBlocked?"checked":""} aria-label="חסום פניות"><i></i></label></div>`:""}
         </div></section>
         ${openCard(d)}
+        ${usbRemoteCard(d)}
         <section class="card dangerzone"><div class="hd">${icon("alert")}<h2>פעולות שאי אפשר לבטל</h2></div><div class="acts">
         ${!released?`<div class="act danger"><div class="main"><b>שחרור המכשיר</b><span class="muted">${me.canRelease?"הסינון יוסר מהמכשיר כשיתחבר, והמשתמש יוכל להסיר את קיידרואיד.":"שחרור מכשירים מתבצע על ידי מנהל המערכת."}</span></div>
           ${me.canRelease?`<button class="btn danger sm" id="releaseBtn">שחרר</button>`:""}</div>`:""}
@@ -1715,7 +1716,7 @@ function vDevice(id){
     commit([audit(id,"emergency_code",EMERG.find(x=>x[0]===act)[1])]).catch(()=>{});
   };
   if($("msgBlk")) $("msgBlk").onchange=()=>setMsgBlock(id,()=>vDevice(id));
-  bindOpen(d);
+  bindOpen(d); bindUsbRemote(d);
   if($("reassignBtn")) $("reassignBtn").onclick=async()=>{
     const to=$("reassign").value; if(to===d.installerId) return;
     try{ await reassign(d,to); toast("המכשיר הועבר"); load(); }catch(e){ toast("ההעברה נכשלה"); }
@@ -1753,7 +1754,7 @@ function sensBlock(pol,apps){
   return `<div class="note warn" style="margin-top:6px">השבתת אפליקציות מערכת עשויה לגרום לתקלות במכשיר. לא מומלץ להוסיף אפליקציות מעבר לרשימה שנבחרה מראש.</div>
   <div class="applist">${apps.map(a=>`<label><input type="checkbox" data-app="${esc(a.p)}" ${on.has(a.p)?"checked":""}>${appIcon(a)}<span>${esc(a.l)}<small>${esc(a.p)}</small></span></label>`).join("")}</div>`;
 }
-const AUDIT={open_apps:"אינטרנט לאפליקציות",msg_blocked:"חסימת פניות",msg_unblocked:"ביטול חסימת פניות",policy_saved:"עדכון מסלול והגדרות",activated:"הפעלת הסינון",released:"שחרור המכשיר",request_rejected:"דחיית בקשה",emergency_code:"יצירת קוד חירום",reassigned:"העברה למתקין",deleted:"מחיקה",permission:"שינוי הרשאת מתקין",install_file:"הורדת קובץ התקנה",offline_code:"קוד חירום בלי אינטרנט",track_on:"הפעלת איתור",track_off:"כיבוי איתור",lost_on:"סימון כאבד ונעילה",lost_off:"שחרור מצב אבד",usb_open:"פתיחת עדכון בכבל",usb_update:"עדכון בכבל"};
+const AUDIT={open_apps:"אינטרנט לאפליקציות",msg_blocked:"חסימת פניות",msg_unblocked:"ביטול חסימת פניות",policy_saved:"עדכון מסלול והגדרות",activated:"הפעלת הסינון",released:"שחרור המכשיר",request_rejected:"דחיית בקשה",emergency_code:"יצירת קוד חירום",reassigned:"העברה למתקין",deleted:"מחיקה",permission:"שינוי הרשאת מתקין",install_file:"הורדת קובץ התקנה",offline_code:"קוד חירום בלי אינטרנט",track_on:"הפעלת איתור",track_off:"כיבוי איתור",lost_on:"סימון כאבד ונעילה",lost_off:"שחרור מצב אבד",usb_open:"פתיחת עדכון בכבל",usb_remote:"ניפוי באגים מרחוק",usb_update:"עדכון בכבל"};
 const auditText = a => (AUDIT[a.action]||a.action)+(a.detail?": "+a.detail:"");
 const policySummary = p => (MODE_NAME[p.filter_mode]||"")+" · "+SETTINGS.filter(([k])=>p.settings[k]).length+" הגבלות";
 
@@ -2488,6 +2489,36 @@ async function usbCmd(A,adb,token,cmd,payload){
  * The wizard. d: the device record when the panel knows it (it then takes the code from the phone's 8-digit number
  * and saves the result to the server too); or code: a code already made (a device from a file that never went online).
  */
+// ---------------------------------------------------------------- debugging opened from the panel
+// The phone opens USB debugging for 15 minutes at its next connection (at once when Kiydroid is opened on it). The
+// server keeps only a hash of the session's token; the code itself stays in this browser, so "update over a cable"
+// goes on without typing anything on the phone.
+const USB_REMOTE_MS=15*60000;
+const usbRemoteOf=d=>{ const r=parse(d.usbRemote)||{}; return r.until>Date.now()?r:null; };
+function usbRemoteCode(d){ try{ const x=JSON.parse(sessionStorage.getItem("kd.usbR."+d._id)||"null"); return x&&x.until>Date.now()&&usbRemoteOf(d)?x.code:null; }catch(e){ return null; } }
+async function sha256hex(v){ const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))); return [...h].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+function usbRemoteCard(d){
+  if(!(me.role==="owner"||me.canRelease)||d.status==="released") return "";
+  const r=usbRemoteOf(d);
+  return `<section class="card" id="usbRCard"><div class="hd">${icon("pc")}<h2>ניפוי באגים לחיבור למחשב</h2>${r?`<span class="pill wait">פתוח עד ${new Date(r.until).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}</span>`:""}</div><div class="bd">
+    <p class="muted" style="margin-top:0">פותח בטלפון "ניפוי באגים ב-USB" ל-15 דקות, בלי להקליד קוד בטלפון. אחר כך מחברים אותו בכבל למחשב: לעדכון בכבל, להתקנת גרסה, או לבדיקה.</p>
+    ${r?`<div class="note info" style="margin-bottom:12px">הטלפון פותח את החיבור בחיבור הבא שלו לאינטרנט (עד 15 דקות), או מיד כשפותחים בו את קיידרואיד. החיבור נסגר לבד אחרי 15 דקות, בהפעלה מחדש, או כשמנתקים את הכבל מהמחשב בסוף.</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn fill" id="usbRGo">${icon("pc")}עדכון בכבל עכשיו</button><button class="btn text" id="usbROff">סגירת החיבור</button></div>`
+    :`<button class="btn tonal" id="usbROn">${icon("pc")}פתיחה ל-15 דקות</button>`}
+    <div class="note warn" style="margin-top:12px">פתחו רק כשאתם בעצמכם עומדים לחבר את הטלפון. בזמן שהחיבור פתוח, מי שמחבר את הטלפון למחשב יכול לשנות בו דברים.</div></div></section>`;
+}
+function bindUsbRemote(d){
+  if($("usbROn")) $("usbROn").onclick=()=>confirmDlg("פתיחת ניפוי באגים","הטלפון יפתח ניפוי באגים ב-USB ל-15 דקות בחיבור הבא שלו. להמשיך?","פתיחה",async()=>{
+    const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
+    const h=await sha256hex(await usbToken(code)), until=Date.now()+USB_REMOTE_MS;
+    await commit([{set:"devices/"+d._id,data:{usbRemote:JSON.stringify({at:Date.now(),until,h})},mask:["usbRemote"]},audit(d._id,"usb_remote","15 דקות")]);
+    try{ sessionStorage.setItem("kd.usbR."+d._id,JSON.stringify({code,until})); }catch(e){}
+    toast("נשלח לטלפון. הוא יפתח את החיבור בחיבור הבא שלו"); load(); });
+  if($("usbROff")) $("usbROff").onclick=async()=>{
+    try{ await commit([{set:"devices/"+d._id,data:{usbRemote:JSON.stringify({at:Date.now(),until:0,h:""})},mask:["usbRemote"]},audit(d._id,"usb_remote","נסגר")]);
+      try{ sessionStorage.removeItem("kd.usbR."+d._id); }catch(e){} toast("החיבור ייסגר בחיבור הבא של הטלפון"); load(); }catch(e){ toast("הפעולה נכשלה"); } };
+  if($("usbRGo")) $("usbRGo").onclick=()=>usbWizard({d});
+}
 function usbWizard({d=null,code=null,fid=""}={}){
   const dlg=$("dlg"); let A=null, adb=null, tok=null, st=null, pol=null, done=false;
   const box=()=>$("dlgIn");
@@ -2496,6 +2527,7 @@ function usbWizard({d=null,code=null,fid=""}={}){
   const fail=(msg,back)=>{ box().insertAdjacentHTML("beforeend",`<div class="note err" style="margin-top:12px">${esc(msg)}</div>`); if(back) back(); };
   // 1. the code
   const step1=()=>{
+    if(!code&&d){ const rc=usbRemoteCode(d); if(rc){ code=rc; step2(); return; } }
     if(code){ step1shown(); return; }
     box().innerHTML=head(0,"עדכון בכבל: קוד פתיחה")+`
       <p class="muted">אין צורך באינטרנט בטלפון. <b>קודם מחברים את הטלפון בכבל למחשב הזה.</b> אחר כך, בטלפון: קיידרואיד ← תפריט (⋮) ← "עדכון בכבל (מתקין)". מופיע מספר של 8 ספרות.</p>
