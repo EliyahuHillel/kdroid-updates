@@ -2308,10 +2308,12 @@ async function retireOldStock(){
   if(D.config.stockUsb) return;
   const j=await req("POST",FS+":runQuery",{structuredQuery:{from:[{collectionId:"publicFiles"}],
     where:{fieldFilter:{field:{fieldPath:"createdAt"},op:"LESS_THAN",value:{integerValue:String(STOCK_USB_FROM)}}},limit:1000}});
-  const old=j.filter(x=>x.document).map(x=>decode(x.document)).filter(f=>f.state==="free"&&!(parse(f.tips)||{}).usb);
+  const all=j.filter(x=>x.document).map(x=>decode(x.document));
+  const old=all.filter(f=>f.state==="free"&&!(parse(f.tips)||{}).usb);
   const w=[]; old.forEach(f=>{ w.push({del:"publicFiles/"+f._id},{del:"installFiles/"+f._id}); if(f.rid) w.push({del:"releaseTips/"+f.rid},{del:"releaseSeeds/"+f.rid}); });
   for(let i=0;i<w.length;i+=400) await commit(w.slice(i,i+400));
-  if(old.length<1000){ await commit([{set:"config/public",data:{stockUsb:true},mask:["stockUsb"]}]); D.config.stockUsb=true; }
+  // done only when this pass saw every old file; otherwise the next pass (10 minutes later) goes on
+  if(all.length<1000){ await commit([{set:"config/public",data:{stockUsb:true},mask:["stockUsb"]}]); D.config.stockUsb=true; }
   if(old.length) console.log("public stock: replaced",old.length,"old files");
 }
 async function ensurePublicStock(){
