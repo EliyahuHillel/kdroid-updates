@@ -2300,9 +2300,24 @@ async function makePublicFile(){
   return false;
 }
 let pubBusy=false, pubMade=0;
+/** Files in the public stock made before 15 Nov 2026 (0.9.9.76) carry no "update over a cable" codes. Once, the
+ *  untaken ones are removed (with their code seeds and release chains, which nobody holds), and the stock is refilled
+ *  with new ones. Taken files are not touched: they belong to phones already. */
+const STOCK_USB_FROM=Date.UTC(2026,10,15);
+async function retireOldStock(){
+  if(D.config.stockUsb) return;
+  const j=await req("POST",FS+":runQuery",{structuredQuery:{from:[{collectionId:"publicFiles"}],
+    where:{fieldFilter:{field:{fieldPath:"createdAt"},op:"LESS_THAN",value:{integerValue:String(STOCK_USB_FROM)}}},limit:1000}});
+  const old=j.filter(x=>x.document).map(x=>decode(x.document)).filter(f=>f.state==="free"&&!(parse(f.tips)||{}).usb);
+  const w=[]; old.forEach(f=>{ w.push({del:"publicFiles/"+f._id},{del:"installFiles/"+f._id}); if(f.rid) w.push({del:"releaseTips/"+f.rid},{del:"releaseSeeds/"+f.rid}); });
+  for(let i=0;i<w.length;i+=400) await commit(w.slice(i,i+400));
+  if(old.length<1000){ await commit([{set:"config/public",data:{stockUsb:true},mask:["stockUsb"]}]); D.config.stockUsb=true; }
+  if(old.length) console.log("public stock: replaced",old.length,"old files");
+}
 async function ensurePublicStock(){
   if(me.role!=="owner"||pubBusy) return; pubBusy=true;
   try{
+    try{ await retireOldStock(); }catch(e){ console.warn("old stock",e); }
     D.publicFree=await countWhere("publicFiles","state","free");
     let need=PUBLIC_TARGET-D.publicFree;
     const worker=async()=>{ while(need>0&&me&&me.role==="owner"){ need--; if(await makePublicFile()){ D.publicFree++; pubMade++; showStock(); } } };
