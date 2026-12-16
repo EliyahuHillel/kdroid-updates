@@ -54,16 +54,95 @@ def body(m):
             f'<p style="color:#5b6862;font-size:13px">{e(m.get("from") or "קיידרואיד")}</p></div>')
 
 
+MY = "https://kiydroid.pages.dev/my/"
+OWNER_FROM = "קיידרואיד"
+
+
+def owner_body(d):
+    e = lambda s: html.escape(str(s or ""))
+    inst = e(d.get("installerName") or "")
+    ph = e(d.get("installerPhone") or "")
+    return ('<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.7;color:#191c1a;max-width:560px">'
+            '<h2 style="margin:0 0 8px;font-size:20px;color:#006c51">קיידרואיד הותקן במכשיר שלך</h2>'
+            f'<p>שלום {e(d.get("name"))},</p>'
+            '<p>במכשיר שלך הותקן סינון קיידרואיד. באזור האישי אפשר לראות את המכשיר ולנהל אותו:</p>'
+            '<ul style="margin:0 0 12px;padding-inline-start:20px">'
+            '<li>מצב החסימה, ההגבלות והגרסה</li>'
+            '<li>נעילה ושליחת הודעה למסך המכשיר (למשל אם הוא אבד)</li>'
+            '<li>זמני נעילה: עד מתי המכשיר פתוח</li>'
+            '<li>מיקום המכשיר, אם האיתור פעיל בו</li></ul>'
+            f'<p style="margin:16px 0"><a href="{MY}" style="background:#006c51;color:#fff;text-decoration:none;padding:10px 20px;border-radius:20px;font-weight:bold">כניסה לאזור האישי</a></p>'
+            f'<p>נכנסים עם חשבון Google של המייל הזה: <span dir="ltr">{e(d.get("ownerEmail"))}</span>. אם יש כמה מכשירים על אותו מייל, רואים את כולם.</p>'
+            + (f'<p style="color:#5b6862;font-size:13px">המתקין שלך: {inst}{(" · <span dir=ltr>" + ph + "</span>") if ph else ""}</p>' if inst else "")
+            + '<p style="color:#5b6862;font-size:13px">לא ביקשת את זה? אפשר להתעלם מהמייל.</p></div>')
+
+
+def owner_mails(s):
+    """new devices since the last run: one mail to the device's owner, with the personal area link"""
+    st = requests.get(DB + "/config/mailStatus", headers=H, timeout=30)
+    since = int(val((st.json().get("fields") or {}).get("ownersSince")) or 0) if st.ok else 0
+    now = int(time.time() * 1000)
+    if not since:
+        # first run: only devices from now on (the ones already installed are not mailed all at once)
+        requests.patch(DB + "/config/mailStatus?updateMask.fieldPaths=ownersSince", headers=H,
+                       json={"fields": {"ownersSince": {"integerValue": str(now)}}}, timeout=30)
+        return 0, 0
+    q = {"structuredQuery": {"from": [{"collectionId": "devices"}],
+         "where": {"fieldFilter": {"field": {"fieldPath": "createdAt"}, "op": "GREATER_THAN", "value": {"integerValue": str(since)}}},
+         "orderBy": [{"field": {"fieldPath": "createdAt"}, "direction": "ASCENDING"}], "limit": 40}}
+    r = requests.post(DB + ":runQuery", headers=H, json=q, timeout=30)
+    r.raise_for_status()
+    sent = failed = 0
+    last = since
+    for x in r.json():
+        doc = x.get("document")
+        if not doc: continue
+        f = doc.get("fields", {})
+        d = {k: val(f.get(k)) for k in ("name", "ownerEmail", "installerName", "installerPhone", "ownerMailed", "status", "createdAt")}
+        last = max(last, int(d.get("createdAt") or 0))
+        to = (d.get("ownerEmail") or "").strip()
+        if not to or "@" not in to or d.get("ownerMailed") or d.get("status") == "released": continue
+        try:
+            if s is None: raise RuntimeError("no smtp")
+            msg = MIMEText(owner_body(d), "html", "utf-8")
+            msg["Subject"] = "קיידרואיד: האזור האישי שלך"
+            msg["From"] = formataddr((OWNER_FROM, FROM_ADDR))
+            msg["To"] = to
+            s.sendmail(FROM_ADDR, [to], msg.as_string())
+            requests.patch("https://firestore.googleapis.com/v1/" + doc["name"] + "?updateMask.fieldPaths=ownerMailed", headers=H,
+                           json={"fields": {"ownerMailed": {"integerValue": str(now)}}}, timeout=30)
+            sent += 1
+        except Exception:
+            failed += 1
+    if last > since:
+        requests.patch(DB + "/config/mailStatus?updateMask.fieldPaths=ownersSince", headers=H,
+                       json={"fields": {"ownersSince": {"integerValue": str(last)}}}, timeout=30)
+    return sent, failed
+
+
+def owner_mail_on():
+    r = requests.get(DB + "/config/public", headers=H, timeout=30)
+    if not r.ok: return True
+    feats = ((r.json().get("fields") or {}).get("features") or {}).get("mapValue", {}).get("fields", {})
+    v = feats.get("ownerMail")
+    return not (v and v.get("booleanValue") is False)
+
+
 def main():
     r = requests.get(DB + "/mailQueue?pageSize=50", headers=H, timeout=30)
     r.raise_for_status()
     docs = r.json().get("documents", [])
     sent = failed = 0
     last_err = ""
-    if docs:
+    owners = owner_mail_on()
+    osent = ofailed = 0
+    if docs or owners:
         ctx = ssl.create_default_context()
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=60) as s:
             s.login(FROM_ADDR, os.environ["MAIL_APP_PASSWORD"].replace(" ", ""))
+            if owners:
+                try: osent, ofailed = owner_mails(s)
+                except Exception as ex: last_err = "owners " + type(ex).__name__
             for d in docs:
                 f = d.get("fields", {})
                 m = {k: val(f.get(k)) for k in ("to", "name", "password", "code", "from", "kind", "attempts")}
@@ -86,9 +165,10 @@ def main():
                                        headers=H, json={"fields": {"attempts": {"integerValue": str(n)}}}, timeout=30)
     # a heartbeat for the panel ("connected, last run ...")
     st = {"lastRunAt": {"integerValue": str(int(time.time() * 1000))}, "sent": {"integerValue": str(sent)},
-          "failed": {"integerValue": str(failed)}, "lastError": {"stringValue": last_err}}
-    requests.patch(DB + "/config/mailStatus", headers=H, json={"fields": st}, timeout=30)
-    print(f"queue {len(docs)}, sent {sent}, failed {failed}")
+          "failed": {"integerValue": str(failed)}, "lastError": {"stringValue": last_err},
+          "ownersSent": {"integerValue": str(osent)}}
+    requests.patch(DB + "/config/mailStatus?" + "&".join("updateMask.fieldPaths=" + k for k in st), headers=H, json={"fields": st}, timeout=30)
+    print(f"queue {len(docs)}, sent {sent}, failed {failed}; owners sent {osent}, failed {ofailed}")
 
 
 if __name__ == "__main__":
