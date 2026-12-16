@@ -80,13 +80,15 @@ def owner_body(d):
 def owner_mails(s):
     """new devices since the last run: one mail to the device's owner, with the personal area link"""
     st = requests.get(DB + "/config/mailStatus", headers=H, timeout=30)
-    since = int(val((st.json().get("fields") or {}).get("ownersSince")) or 0) if st.ok else 0
+    sf = (st.json().get("fields") or {}) if st.ok else {}
+    since = int(val(sf.get("ownersSince")) or 0)
     now = int(time.time() * 1000)
-    if not since:
-        # first run: only devices from now on (the ones already installed are not mailed all at once)
-        requests.patch(DB + "/config/mailStatus?updateMask.fieldPaths=ownersSince", headers=H,
-                       json={"fields": {"ownersSince": {"integerValue": str(now)}}}, timeout=30)
-        return 0, 0
+    if not val(sf.get("ownersAll")):
+        # once: the devices installed before this mail existed get it too (from the start, 40 a run, so Gmail's
+        # daily limit is never reached); devices already mailed are marked and are not mailed twice
+        since = 1
+        requests.patch(DB + "/config/mailStatus?updateMask.fieldPaths=ownersSince&updateMask.fieldPaths=ownersAll", headers=H,
+                       json={"fields": {"ownersSince": {"integerValue": "1"}, "ownersAll": {"booleanValue": True}}}, timeout=30)
     q = {"structuredQuery": {"from": [{"collectionId": "devices"}],
          "where": {"fieldFilter": {"field": {"fieldPath": "createdAt"}, "op": "GREATER_THAN", "value": {"integerValue": str(since)}}},
          "orderBy": [{"field": {"fieldPath": "createdAt"}, "direction": "ASCENDING"}], "limit": 40}}
