@@ -1090,6 +1090,15 @@ function vGuide(v){
     <li><b>שכחתם סיסמה</b>: במסך הכניסה לוחצים "שכחתי סיסמה" ומקבלים קישור למייל.</li>
     <li><b>מספר הטלפון שלכם</b>: באותו מסך יש מתג "להציג את מספר הטלפון שלי". כשהוא כבוי, במכשירים שאתם מתקינים, באתר ההורדה של הקישור שלכם ובקבצים חדשים מוצג רק השם שלכם. מכשירים קיימים מתעדכנים בחיבור הבא שלהם; קבצים שכבר הורדו נשארים כמו שהם.</li>
     <li><b>ברירת המחדל</b>: ב<a href="#settings">הגדרות</a> ← "ברירת מחדל" קובעים מסלול והגבלות שייכנסו לכל התקנה שלכם.</li></ul>`]]),
+  ["usbver","שדרוג גרסה בכבל, בלי לגמור גלישה",`
+    <p>הגרסה החדשה יורדת למחשב ועוברת לטלפון בכבל. מתאים לטלפון בלי אינטרנט, ולטלפון שלא רוצים לבזבז לו כ-46MB מהחבילה.</p>
+    <ol class="gsteps">
+      <li><b>מחברים את הטלפון בכבל</b> למחשב עם Chrome או Edge.</li>
+      <li><b>טלפון שמופיע בפאנל</b>: עמוד המכשיר ← "פרטים" ← "גרסה ועדכונים" ← "שדרוג בכבל". <b>טלפון שלא התחבר אף פעם</b>: <a href="#install">התקנה והורדות</a> ← "שדרוג גרסה בכבל" ← "הטלפון לא ברשימה", ויוצרים קוד לפי מספר הקובץ ומספר הקוד שמוצגים בטלפון.</li>
+      <li><b>בטלפון</b>: קיידרואיד ← תפריט (⋮) ← "עדכון בכבל (מתקין)", ומקלידים את הקוד מהפאנל.</li>
+      <li><b>בפאנל</b>: "הקוד הוקלד, המשך" ← "התחבר". השדרוג מתחיל לבד. ההגדרות והחסימה נשארות.</li></ol>
+    <ul class="gl"><li><b>שהטלפון לא יוריד לבד מהחבילה</b>: באותו כרטיס, "גרסה ועדכונים", מדליקים "לא להוריד עדכונים דרך חבילת הגלישה". אז הוא מתעדכן לבד רק בוויי-פיי.</li>
+    <li><b>דרישות</b>: קיידרואיד 0.9.9.76 ומעלה בטלפון. המתג דורש 0.9.9.90.</li></ul>`],
   ["usbupd","עדכון בכבל: כל הגדרה, בלי אינטרנט בטלפון",`
     <p>כשמכשיר לא מתחבר לאינטרנט (או אף פעם לא התחבר) ורוצים לשנות בו יותר ממסלול: וויפי, הודעות, אפליקציות, כל הגדרה שהיא. קיידרואיד פותח לכמה דקות חיבור בכבל, רק אחרי קוד חד-פעמי מכם, והפאנל עושה את השאר.</p>
     <h4>מה צריך</h4>
@@ -1592,6 +1601,46 @@ const SET_GROUPS=[
 let devTab="filter", devTabId=null;
 // how the store apps we keep a verified copy of are installed on this phone (reported from 0.9.9.78)
 const MANAGED_NAME={"com.unicell.pangoandroid":"פנגו"};
+// ---------------------------------------------------------------- versions: the newest one, and upgrading over a cable
+const vlt=(a,b)=>{ const x=String(a||"").split(".").map(Number), y=String(b||"").split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)<(y[i]||0); } return false; };
+let relP=null, relAt=0, apkMem=null;
+/** {version, sha256} of the published app; asked again after 10 minutes */
+function release(){ if(!relP||Date.now()-relAt>600000){ relAt=Date.now(); relP=fetch(RAW+"api.json?t="+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>fetch("../api.json?t="+Date.now()).then(r=>r.json())).catch(()=>{ relP=null; return {}; }); } return relP; }
+/** the published app itself, downloaded once to this computer (several phones in a row use the same copy) and checked */
+async function releaseApk(onPct){
+  const rel=await release(); if(!rel.version) throw new Error("norelease");
+  if(apkMem&&apkMem.version===rel.version) return apkMem;
+  const bytes=await fetchFile("kdroid.bin",onPct);
+  const sha=[...new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(sha!==rel.sha256){ relP=null; throw new Error("sha"); }
+  return apkMem={version:rel.version,bytes};
+}
+function installErr(ins){
+  return /UPDATE_INCOMPATIBLE|SIGNATURES/.test(ins)?"בטלפון יש קיידרואיד שחתום אחרת, ואי אפשר לשדרג אותו. צריך לשחרר את המכשיר ולהתקין מחדש."
+    :/VERSION_DOWNGRADE/.test(ins)?"בטלפון כבר מותקנת גרסה חדשה יותר."
+    :/INSUFFICIENT_STORAGE/.test(ins)?"אין מספיק מקום פנוי בטלפון. פנו כ-150MB ונסו שוב."
+    :/USER_RESTRICTED|ABORTED/.test(ins)?"הטלפון חסם את ההתקנה. בשיאומי: באפשרויות מפתחים מפעילים גם \"התקנה דרך USB\". בטלפון אחר: מאשרים את הבקשה שמופיעה על המסך."
+    :"ההתקנה נכשלה: "+ins.trim().slice(0,160);
+}
+function versionCard(d,st){
+  const v=st.appVersion||d.appVersion||"";
+  return `<section class="card" id="verCard"><div class="hd">${icon("download")}<h2>גרסה ועדכונים</h2><span id="verPill"></span></div><div class="bd">
+    <div class="swrow"><div><b>בטלפון: <span class="num">${esc(v||"לא ידוע")}</span></b><div class="muted" style="font-size:13.5px" id="verNote">בודק מה הגרסה האחרונה…</div></div>
+      <button class="btn tonal" id="verUp">${icon("pc")}שדרוג בכבל</button></div>
+    <div class="swrow" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--outline-v)"><div><b>לא להוריד עדכונים דרך חבילת הגלישה</b><div class="muted" style="font-size:13.5px">כל עדכון הוא כ-46MB. כשהמתג דולק, הטלפון מתעדכן לבד רק בוויי-פיי, ואפשר תמיד לשדרג אותו בכבל. דורש גרסה 0.9.9.90 בטלפון.</div></div>
+      <label class="toggle"><input type="checkbox" id="noData" ${d.noDataUpd===true?"checked":""} aria-label="לא להוריד עדכונים דרך חבילת הגלישה"><i></i></label></div></div></section>`;
+}
+function bindVersion(d){
+  if(!$("verCard")) return;
+  const v=(stateOf(d._id)||{}).appVersion||d.appVersion||"";
+  release().then(r=>{ if(!$("verNote")||!r.version){ if($("verNote")) $("verNote").textContent=""; return; }
+    const old=!v||vlt(v,r.version); $("verNote").textContent=old?"הגרסה האחרונה: "+r.version:"זו הגרסה האחרונה.";
+    $("verPill").innerHTML=v?(old?'<span class="pill wait">יש גרסה חדשה</span>':'<span class="pill active">מעודכן</span>'):""; $("verUp").hidden=!old; });
+  $("verUp").onclick=()=>usbWizard({d,upgrade:true});
+  $("noData").onchange=async e=>{ const on=e.target.checked; e.target.disabled=true;
+    try{ await commit([{set:"devices/"+d._id,data:{noDataUpd:on},mask:["noDataUpd"]},audit(d._id,on?"nodata_on":"nodata_off","")]); d.noDataUpd=on; toast(on?"הטלפון יתעדכן רק בוויי-פיי או בכבל":"הטלפון יתעדכן לבד בכל חיבור"); load(); }
+    catch(x){ e.target.checked=!on; e.target.disabled=false; toast("השמירה נכשלה"); } };
+}
 function managedCard(st){
   const ma=st&&st.managedApps; if(!ma) return "";
   const rows=Object.keys(ma).filter(k=>!k.startsWith("_")).map(k=>{ const a=ma[k]||{}, sp=a.splits||[];
@@ -1662,7 +1711,7 @@ function vDevice(id){
         ${d.lockedAt?`<dt>ננעל בהתקנה</dt><dd>${when(d.lockedAt)}</dd>`:""}
         ${d.fid?`<dt>הותקן מקובץ</dt><dd class="num">${esc(d.fid)}</dd>`:""}
         <dt>נראה לאחרונה</dt><dd>${ago(lastSeen(id))}</dd>
-      </dl></div></section>${loanCard(d,st)}${managedCard(st)}`,
+      </dl></div></section>${loanCard(d,st)}${released?"":versionCard(d,st)}${managedCard(st)}`,
     emergency:()=>`<section class="card narrow"><div class="hd">${icon("key")}<h2>קוד חירום</h2></div><div class="bd">
         <p class="muted" style="margin-top:0">כשאין למכשיר אינטרנט: המשתמש פותח בקיידרואיד "קוד חירום" ומקריא לכם את המספר שמופיע אצלו. הקוד שתקבלו כאן עובד פעם אחת, רק במכשיר הזה.</p>
         <div class="field"><label class="f" for="chal">המספר מהמכשיר</label><input type="text" id="chal" inputmode="numeric" dir="ltr" placeholder="8 ספרות" class="num"></div>
@@ -1735,7 +1784,7 @@ function vDevice(id){
     commit([audit(id,"emergency_code",EMERG.find(x=>x[0]===act)[1])]).catch(()=>{});
   };
   if($("msgBlk")) $("msgBlk").onchange=()=>setMsgBlock(id,()=>vDevice(id));
-  bindOpen(d); bindUsbRemote(d); bindLoan(d);
+  bindOpen(d); bindUsbRemote(d); bindLoan(d); bindVersion(d);
   if($("reassignBtn")) $("reassignBtn").onclick=async()=>{
     const to=$("reassign").value; if(to===d.installerId) return;
     try{ await reassign(d,to); toast("המכשיר הועבר"); load(); }catch(e){ toast("ההעברה נכשלה"); }
@@ -1773,7 +1822,7 @@ function sensBlock(pol,apps){
   return `<div class="note warn" style="margin-top:6px">השבתת אפליקציות מערכת עשויה לגרום לתקלות במכשיר. לא מומלץ להוסיף אפליקציות מעבר לרשימה שנבחרה מראש.</div>
   <div class="applist">${apps.map(a=>`<label><input type="checkbox" data-app="${esc(a.p)}" ${on.has(a.p)?"checked":""}>${appIcon(a)}<span>${esc(a.l)}<small>${esc(a.p)}</small></span></label>`).join("")}</div>`;
 }
-const AUDIT={gemach_on:"סימון כמכשיר גמ\"ח",gemach_off:"ביטול סימון גמ\"ח",open_apps:"אינטרנט לאפליקציות",msg_blocked:"חסימת פניות",msg_unblocked:"ביטול חסימת פניות",policy_saved:"עדכון מסלול והגדרות",activated:"הפעלת הסינון",released:"שחרור המכשיר",request_rejected:"דחיית בקשה",emergency_code:"יצירת קוד חירום",reassigned:"העברה למתקין",deleted:"מחיקה",permission:"שינוי הרשאת מתקין",install_file:"הורדת קובץ התקנה",offline_code:"קוד חירום בלי אינטרנט",track_on:"הפעלת איתור",track_off:"כיבוי איתור",lost_on:"סימון כאבד ונעילה",lost_off:"שחרור מצב אבד",usb_open:"פתיחת עדכון בכבל",usb_remote:"ניפוי באגים מרחוק",usb_update:"עדכון בכבל"};
+const AUDIT={usb_upgrade:"שדרוג גרסה בכבל",nodata_on:"עדכונים: בלי חבילת הגלישה",nodata_off:"עדכונים: בכל חיבור",gemach_on:"סימון כמכשיר גמ\"ח",gemach_off:"ביטול סימון גמ\"ח",open_apps:"אינטרנט לאפליקציות",msg_blocked:"חסימת פניות",msg_unblocked:"ביטול חסימת פניות",policy_saved:"עדכון מסלול והגדרות",activated:"הפעלת הסינון",released:"שחרור המכשיר",request_rejected:"דחיית בקשה",emergency_code:"יצירת קוד חירום",reassigned:"העברה למתקין",deleted:"מחיקה",permission:"שינוי הרשאת מתקין",install_file:"הורדת קובץ התקנה",offline_code:"קוד חירום בלי אינטרנט",track_on:"הפעלת איתור",track_off:"כיבוי איתור",lost_on:"סימון כאבד ונעילה",lost_off:"שחרור מצב אבד",usb_open:"פתיחת עדכון בכבל",usb_remote:"ניפוי באגים מרחוק",usb_update:"עדכון בכבל"};
 const auditText = a => (AUDIT[a.action]||a.action)+(a.detail?": "+a.detail:"");
 const policySummary = p => (MODE_NAME[p.filter_mode]||"")+" · "+SETTINGS.filter(([k])=>p.settings[k]).length+" הגבלות";
 
@@ -2561,17 +2610,19 @@ function bindUsbRemote(d){
       try{ sessionStorage.removeItem("kd.usbR."+d._id); }catch(e){} toast("החיבור ייסגר בחיבור הבא של הטלפון"); load(); }catch(e){ toast("הפעולה נכשלה"); } };
   if($("usbRGo")) $("usbRGo").onclick=()=>usbWizard({d});
 }
-function usbWizard({d=null,code=null,fid=""}={}){
+function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
+  // the download starts while the phone is being connected, so its 10 minutes are not spent on it
+  let dlPct=0; const pre=upgrade?releaseApk(p=>{ dlPct=p; }).catch(()=>null):null;
   const dlg=$("dlg"); let A=null, adb=null, tok=null, st=null, pol=null, done=false;
   const box=()=>$("dlgIn");
-  const head=(n,t)=>`<div class="uwh"><div class="uws">${["קוד פתיחה","חיבור","עדכון","סיום"].map((x,i)=>`<span class="${i<n?"ok":i===n?"on":""}">${i<n?"✓":i+1}</span>`).join('<i></i>')}</div><h3>${t}</h3></div>`;
+  const head=(n,t)=>`<div class="uwh"><div class="uws">${["קוד פתיחה","חיבור",upgrade?"שדרוג":"עדכון","סיום"].map((x,i)=>`<span class="${i<n?"ok":i===n?"on":""}">${i<n?"✓":i+1}</span>`).join('<i></i>')}</div><h3>${t}</h3></div>`;
   const close=async()=>{ if(adb){ try{ if(tok&&!done) await usbCmd(A,adb,tok,"close"); }catch(e){} try{ A.close(adb); }catch(e){} } dlg.close(); };
   const fail=(msg,back)=>{ box().insertAdjacentHTML("beforeend",`<div class="note err" style="margin-top:12px">${esc(msg)}</div>`); if(back) back(); };
   // 1. the code
   const step1=()=>{
     if(!code&&d){ const rc=usbRemoteCode(d); if(rc){ code=rc; step2(); return; } }
     if(code){ step1shown(); return; }
-    box().innerHTML=head(0,"עדכון בכבל: קוד פתיחה")+`
+    box().innerHTML=head(0,(upgrade?"שדרוג גרסה":"עדכון")+" בכבל: קוד פתיחה")+`
       <p class="muted">אין צורך באינטרנט בטלפון. <b>קודם מחברים את הטלפון בכבל למחשב הזה.</b> אחר כך, בטלפון: קיידרואיד ← תפריט (⋮) ← "עדכון בכבל (מתקין)". מופיע מספר של 8 ספרות.</p>
       <div class="field"><label class="f" for="uwCh">המספר מהטלפון</label><input id="uwCh" class="num" dir="ltr" inputmode="numeric" placeholder="8 ספרות"></div>
       <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn text" id="uwX">ביטול</button><button class="btn fill" id="uwGo">צור קוד</button></div>`;
@@ -2609,8 +2660,8 @@ function usbWizard({d=null,code=null,fid=""}={}){
         if(!adb) throw new Error("nodevice");
         $("uwMsg").textContent="קורא את ההגדרות מהטלפון…";
         st=await usbCmd(A,adb,tok,"state");
-        pol=JSON.parse(JSON.stringify(st.policy||{filter_mode:"NavigationMode",settings:{}})); pol.settings=pol.settings||{}; pol.hiddenApps=pol.hiddenApps||[];
-        step3();
+        pol=JSON.parse(JSON.stringify(st.policy||{filter_mode:"NavigationMode",settings:{}})); pol.settings=pol.settings||{}; pol.hiddenApps=pol.hiddenApps||[]; st._until=Date.now()+(st.left||600)*1000;
+        if(upgrade) stepUp(); else step3();
       }catch(e){ console.error(e); b.disabled=false; $("uwMsg").textContent="";
         const m=String(e&&e.message||e);
         fail(e&&e.busy?"הטלפון תפוס: תוכנה אחרת במחשב מחזיקה אותו (adb, Smart Switch). סגרו אותה, נתקו וחברו ונסו שוב."
@@ -2621,11 +2672,46 @@ function usbWizard({d=null,code=null,fid=""}={}){
           :"החיבור נכשל: "+m.slice(0,120)); }
     };
   };
+  // 3a. a new version: from this computer to the phone, no internet on the phone and nothing from its data plan
+  const stepUp=async()=>{
+    box().innerHTML=head(2,"שדרוג הגרסה")+`<p class="muted" id="upSub">בודק את הגרסה האחרונה…</p><div class="mkbar"><i id="upBar" style="width:0%"></i></div>
+      <div id="uwMsg" class="muted" style="min-height:22px;margin-top:8px"></div><div class="row" style="justify-content:flex-end;gap:8px" id="upBtns"><button class="btn text" id="uwX">ביטול</button></div>`;
+    $("uwX").onclick=close;
+    const say=(t,p)=>{ if($("uwMsg")) $("uwMsg").textContent=t; if($("upBar")&&p!=null) $("upBar").style.width=p+"%"; };
+    const stop=(msg,again)=>{ say("",0); fail(msg); if($("upBtns")) $("upBtns").innerHTML=`<button class="btn text" id="uwX">סגירה</button>${again?'<button class="btn fill" id="upAgain">נסו שוב</button>':""}`; if($("uwX")) $("uwX").onclick=close; if($("upAgain")) $("upAgain").onclick=stepUp; };
+    const rel=await release(); if(!$("upSub")) return;
+    if(!rel.version) return stop("אין חיבור לאינטרנט במחשב הזה, ולכן אי אפשר להביא את הגרסה החדשה.",true);
+    if(st.version&&!vlt(st.version,rel.version)){ $("upSub").innerHTML=`בטלפון כבר מותקנת הגרסה האחרונה, <b class="num">${esc(st.version)}</b>.`;
+      $("upBtns").innerHTML='<button class="btn text" id="uwX">סגירה</button><button class="btn tonal" id="upSet">שינוי הגדרות</button>'; $("uwX").onclick=close; $("upSet").onclick=()=>step3(); return; }
+    $("upSub").innerHTML=`${esc(st.name||"")}${st.model?" · "+esc(st.model):""} · מ-<b class="num">${esc(st.version||"?")}</b> ל-<b class="num">${esc(rel.version)}</b>. אל תנתקו את הכבל.`;
+    try{
+      say("מוריד את הגרסה למחשב…",5);
+      const tick=setInterval(()=>{ if(dlPct>0&&dlPct<100) say("מוריד את הגרסה למחשב… "+dlPct+"%",Math.round(dlPct*.45)); },300);
+      let apk; try{ apk=(pre&&await pre)||await releaseApk(p=>{ dlPct=p; }); }finally{ clearInterval(tick); }
+      if(st._until-Date.now()<60000) return stop("נשארה פחות מדקה עד שהחיבור בטלפון נסגר. סגרו והתחילו שוב עם קוד חדש. ההורדה למחשב כבר נשמרה, כך שזה יהיה מהיר.");
+      await A.push(adb,"/data/local/tmp/kiydroid.apk",apk.bytes,p=>say("מעתיק לטלפון… "+p+"%",45+Math.round(p*.35)));
+      say("מתקין בטלפון… (עד דקה)",85);
+      const ins=await A.shell(adb,"pm install -r /data/local/tmp/kiydroid.apk 2>&1; rm -f /data/local/tmp/kiydroid.apk");
+      if(!/Success/.test(ins)) return stop(installErr(ins),!/INCOMPATIBLE|DOWNGRADE|SIGNATURES/.test(ins));
+      // the app restarts and may close debugging by itself; the phone already said "Success"
+      say("בודק…",95); let now="";
+      try{ now=((await Promise.race([A.shell(adb,"dumpsys package com.kdroid.filter | grep versionName"),new Promise((_,no)=>setTimeout(()=>no(new Error("t")),8000))])).match(/versionName=([\d.]+)/)||[])[1]||""; }catch(e){}
+      try{ await Promise.race([usbCmd(A,adb,tok,"close"),new Promise(r=>setTimeout(r,6000))]); }catch(e){}
+      done=true; try{ A.close(adb); }catch(e){} adb=null;
+      commit([audit(d?d._id:(st.deviceId||""),"usb_upgrade",(st.version||"?")+" ← "+apk.version+(fid?" · קובץ "+fid:""))]).catch(()=>{});
+      box().innerHTML=head(4,"הגרסה שודרגה ✓")+`<p>בטלפון מותקנת עכשיו גרסה <b class="num">${esc(now||apk.version)}</b>. ההגדרות והחסימה נשארו כמו שהיו.</p>
+        <p class="muted">אפשר לנתק את הכבל. קיידרואיד נפתח בטלפון מעצמו.${d||st.deviceId?" הגרסה תתעדכן כאן כשהטלפון יתחבר לאינטרנט.":""}</p>
+        <div class="row" style="justify-content:flex-end"><button class="btn fill" id="uwX">סיום</button></div>`;
+      $("uwX").onclick=()=>dlg.close();
+    }catch(e){ console.error(e); if(!$("upSub")) return; const m=String(e&&e.message||e);
+      stop(m==="sha"?"הגרסה החדשה עוד עולה לשרת. נסו שוב בעוד כמה דקות.":/fetch|download|http/i.test(m)?"ההורדה למחשב נכשלה. בדקו את האינטרנט במחשב ונסו שוב.":"החיבור לטלפון נקטע. חברו את הכבל שוב והתחילו עם קוד חדש. הגרסה הקודמת ממשיכה לעבוד בטלפון.",/sha|fetch|download|http/i.test(m)); }
+  };
   // 3. edit and apply
   const step3=()=>{
     const apps=st.apps||[], on=new Set(pol.hiddenApps||[]);
     box().innerHTML=head(2,"מה לשנות בטלפון")+`
       <div class="muted" style="margin-bottom:10px">${esc(st.name||"")}${st.model?" · "+esc(st.model):""} · גרסה ${esc(st.version||"")}${st.fid?" · קובץ "+esc(st.fid):""} · <span id="uwLeft"></span></div>
+      <div class="note info" id="uwNew" hidden style="margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:10px"><span>יש גרסה חדשה: <b class="num" id="uwNewV"></b></span><button class="btn tonal sm" id="uwUp">שדרוג עכשיו</button></div></div>
       <div class="modes">${MODES.map(m=>`<label class="mode ${pol.filter_mode===m.v?"on":""}"><input type="radio" name="uwm" value="${m.v}" ${pol.filter_mode===m.v?"checked":""}><b>${m.t}</b></label>`).join("")}</div>
       <div class="sgroups" style="margin-top:14px">${SET_GROUPS.map(([g,ic,keys])=>`<div class="sgroup"><div class="sgh">${icon(ic)}<span>${g}</span></div><div class="stiles">
         ${keys.map(k=>{ const t=(SETTINGS.find(x=>x[0]===k)||[k,k])[1]; return `<label class="stile ${pol.settings[k]?"on":""}"><span>${t}</span><span class="toggle"><input type="checkbox" data-uk="${k}" ${pol.settings[k]?"checked":""}><i></i></span></label>`; }).join("")}</div>
@@ -2633,6 +2719,7 @@ function usbWizard({d=null,code=null,fid=""}={}){
       <div id="uwMsg" class="muted" style="min-height:22px;margin-top:8px"></div>
       <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn text" id="uwX">סגור בלי לשנות</button><button class="btn fill" id="uwGo">החל בטלפון</button></div>`;
     fillIcons();
+    release().then(r=>{ if($("uwNew")&&r.version&&st.version&&vlt(st.version,r.version)){ $("uwNewV").textContent=r.version; $("uwNew").hidden=false; $("uwUp").onclick=stepUp; } });
     const tick=()=>{ const el=$("uwLeft"); if(!el) return; const s=Math.max(0,(st._until||(st._until=Date.now()+(st.left||600)*1000))-Date.now());
       el.textContent="החיבור נסגר בעוד "+Math.floor(s/60000)+":"+String(Math.floor(s/1000)%60).padStart(2,"0"); if(s>0) setTimeout(tick,1000); };
     tick();
@@ -2730,6 +2817,11 @@ function vInstall(v){
     ${hero}
     ${methods}
     ${stage}
+    <section class="card" id="upgCard"><div class="hd">${icon("download")}<h2>שדרוג גרסה בכבל</h2></div><div class="bd">
+      <p class="muted" style="margin-top:0">הגרסה החדשה עוברת מהמחשב לטלפון. לא צריך אינטרנט בטלפון, ושום דבר לא יורד מחבילת הגלישה שלו. ההגדרות והחסימה נשארות.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="flex:1;min-width:220px;margin:0"><label class="f" for="upDev">הטלפון</label><select id="upDev"><option value="">בחרו מהרשימה…</option>
+        ${D.devices.filter(x=>x.status!=="released").slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"he")).map(x=>`<option value="${esc(x._id)}">${esc(x.name)} · ${esc(x.phone)}${(stateOf(x._id)||{}).appVersion?" · "+esc(stateOf(x._id).appVersion):""}</option>`).join("")}</select></div>
+        <button class="btn fill" id="upGo">${icon("pc")}שדרוג</button><button class="btn text" id="upOff">הטלפון לא ברשימה</button></div></div></section>
     <div class="ins-tools">
       <section class="card"><div class="hd">${icon("key")}<h2>קוד חירום למכשיר שלא התחבר</h2></div><div class="bd">
         <p class="muted" style="margin-top:0">למכשיר שהותקן מקובץ ועוד לא התחבר לאינטרנט. את מספר הקובץ ומספר הקוד רואים במסך "קוד חירום" שלו.</p>
@@ -2748,6 +2840,8 @@ function vInstall(v){
   if($("lkShare")) $("lkShare").onclick=()=>navigator.share({title:"התקנת קיידרואיד",url}).catch(()=>{});
   if($("mkTrack")) $("mkTrack").onchange=e=>{ mkTrack=e.target.checked; };
   bindWeb(v,who);
+  $("upGo").onclick=()=>{ const x=devById($("upDev").value); if(!x){ toast("בחרו טלפון מהרשימה"); return; } usbWizard({d:x,upgrade:true}); };
+  $("upOff").onclick=()=>{ $("ofAct").value="usb"; $("ofFid").scrollIntoView({behavior:"smooth",block:"center"}); $("ofFid").focus({preventScroll:true}); toast("הקלידו את מספר הקובץ ומספר הקוד מהטלפון, ולחצו \"צור קוד\""); };
   if($("ftWho")){ $("ftWho").value=v.dataset.who||"owner"; $("ftWho").onchange=e=>{ v.dataset.who=e.target.value; vInstall(v); }; }
   const st=$("mkStatus");
   // overall progress: keys 0-4%, the app download 4-92%, packing 92-100%; elements looked up each time (never stale)
@@ -2776,9 +2870,9 @@ function vInstall(v){
     if(!(k>=1&&k<=CH_N)){ toast("מספר הקוד צריך להיות בין 1 ל-"+CH_N); return; }
     const b=$("ofBtn"); b.disabled=true; b.textContent="מחשב…";
     try{ const c=await offlineCode(fid,act,k); $("ofCode").textContent=group12(c); $("ofOut").hidden=false;
-         if($("ofUsb")) $("ofUsb").remove();
-         if(act==="usb") $("ofOut").insertAdjacentHTML("beforeend",`<button class="btn fill" id="ofUsb" style="width:100%;margin-top:12px">${icon("pc")}המשתמש הקליד, המשך לעדכון בכבל</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">עובד במכשירים שהותקנו מקבצים שהורדו מגרסה 0.9.9.76 ואילך.</p>`),
-         $("ofUsb").onclick=()=>usbWizard({code:c,fid});
+         $("ofOut").querySelectorAll("#ofUsb,#ofUp,#ofUp~p,#ofUsb~p").forEach(x=>x.remove());
+         if(act==="usb") $("ofOut").insertAdjacentHTML("beforeend",`<button class="btn fill" id="ofUsb" style="width:100%;margin-top:12px">${icon("pc")}המשתמש הקליד, המשך לעדכון בכבל</button><button class="btn tonal" id="ofUp" style="width:100%;margin-top:8px">${icon("download")}המשתמש הקליד, המשך לשדרוג גרסה</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">עובד במכשירים שהותקנו מקבצים שהורדו מגרסה 0.9.9.76 ואילך.</p>`),
+         $("ofUsb").onclick=()=>usbWizard({code:c,fid}), $("ofUp").onclick=()=>usbWizard({code:c,fid,upgrade:true});
          commit([audit("","offline_code",EMERG.find(x=>x[0]===act)[1]+" · קובץ "+fid+" · קוד "+k)]).catch(()=>{}); }
     catch(e){ toast(e.message==="noperm"?"אין לך הרשאה לשחרר מכשירים":e.message==="nofile"?"לא נמצא קובץ עם המספר הזה אצלך":"יצירת הקוד נכשלה"); }
     b.disabled=false; b.textContent="צור קוד";
