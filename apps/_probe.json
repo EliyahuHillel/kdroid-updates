@@ -1,5 +1,5 @@
 {
- "checkedAt": 1798052448.1720672,
+ "checkedAt": 1798052532.049098,
  "pkg": "com.waze",
  "waze": {
   "*.waze.com": "com.waze.apk!AndroidManifest.xml",
@@ -1018,6 +1018,1324 @@
   "ttsVoiceId": "com.waze.apk!classes7.dex",
   "tts_synthesis": "com.waze.apk!classes7.dex"
  },
+ "near": [
+  {
+   "in": "com.waze.apk!assets/res/godot/waze_map_scenes.pck",
+   "s": [
+    "=qf>",
+    "XKknOg)|",
+    "M0\"\"",
+    "21x9uSI~",
+    "WIg+d",
+    "-@MD",
+    "\"[nH",
+    "qBdU",
+    "-](."
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.eng",
+   "s": [
+    "Find the lowest prices with the best guide%n (lowest prices is the tagline for the supermarket - Bodega Aurrera)=Find the lowest prices with the best guide%n (lowest prices is the tagline for the supe",
+    "Fire Department=Fire department",
+    "Flowers=Flowers",
+    "Flowing=Flowing",
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.eng",
+   "s": [
+    "Flowers=Flowers",
+    "Flowing=Flowing",
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.eng",
+   "s": [
+    "Flowing=Flowing",
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Food=Food"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.eng",
+   "s": [
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Food=Food",
+    "Food Court=Food Court"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.eng",
+   "s": [
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Food=Food",
+    "Food Court=Food Court",
+    "Food and Drink=Food and drink"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.eng",
+   "s": [
+    "MAP_CAR_DRPEPPER_STRAWBERRIESANDCREAM=Dr Pepper Strawberries & Cream",
+    "MAP_CAR_DRPEPPER_STRAWBERRIESANDCREAM2=Dr Pepper Strawberries & Cream 2",
+    "MAP_CAR_Dashie_Dashie_Kart=Dashie-Kart",
+    "MAP_CAR_Derbez=Camper de los Derbez",
+    "MAP_CAR_Dexter=Dexter",
+    "s Truck",
+    "MAP_CAR_Dextertest=Dexter's Test",
+    "MAP_CAR_Dino=Sinclair DINO",
+    "MAP_CAR_EL_VANARINO_EL_VANARINO=El Vanarino"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.eng",
+   "s": [
+    "MAP_CAR_Dashie_Dashie_Kart=Dashie-Kart",
+    "MAP_CAR_Derbez=Camper de los Derbez",
+    "MAP_CAR_Dexter=Dexter",
+    "s Truck",
+    "MAP_CAR_Dextertest=Dexter's Test",
+    "MAP_CAR_Dino=Sinclair DINO",
+    "MAP_CAR_EL_VANARINO_EL_VANARINO=El Vanarino",
+    "MAP_CAR_EMOTIONS_BRAZIL_PORTUGUESE_KOMBI_DO_SORVETE=Kombi do Sorvete",
+    "MAP_CAR_EMOTIONS_BRAZIL_PORTUGUESE_LIMUSINE=Limusine"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.heb",
+   "s": [
+    "Find the lowest prices with the best guide%n (lowest prices is the tagline for the supermarket - Bodega Aurrera)=Find the lowest prices with the best guide%n (lowest prices is the tagline for the supe",
+    "Fire Department=",
+    "Flowers=",
+    "Flowing=",
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.heb",
+   "s": [
+    "Flowers=",
+    "Flowing=",
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.heb",
+   "s": [
+    "Flowing=",
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Food="
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.heb",
+   "s": [
+    "Follow Dexter=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Food=",
+    "Food Court="
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.heb",
+   "s": [
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexter342200231s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter's code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Follow Dexters=Follow Dexter's code to your destination. Now streaming, only on SHOWTIME.",
+    "Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME=Follow Dexter",
+    "s code to your destination. Premieres Nov 7, only on SHOWTIME",
+    "Food=",
+    "Food Court=",
+    "Food and Drink="
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.heb",
+   "s": [
+    "MAP_CAR_DRPEPPER_STRAWBERRIESANDCREAM=Dr Pepper Strawberries & Cream",
+    "MAP_CAR_DRPEPPER_STRAWBERRIESANDCREAM2=Dr Pepper Strawberries & Cream 2",
+    "MAP_CAR_Dashie_Dashie_Kart=Dashie-Kart",
+    "MAP_CAR_Derbez=Camper de los Derbez",
+    "MAP_CAR_Dexter=Dexter",
+    "s Truck",
+    "MAP_CAR_Dextertest=Dexter's Test",
+    "MAP_CAR_Dino=Sinclair DINO",
+    "MAP_CAR_EL_VANARINO_EL_VANARINO=El Vanarino"
+   ]
+  },
+  {
+   "in": "com.waze.apk!assets/res/lang.heb",
+   "s": [
+    "MAP_CAR_Dashie_Dashie_Kart=Dashie-Kart",
+    "MAP_CAR_Derbez=Camper de los Derbez",
+    "MAP_CAR_Dexter=Dexter",
+    "s Truck",
+    "MAP_CAR_Dextertest=Dexter's Test",
+    "MAP_CAR_Dino=Sinclair DINO",
+    "MAP_CAR_EL_VANARINO_EL_VANARINO=El Vanarino",
+    "MAP_CAR_EMOTIONS_BRAZIL_PORTUGUESE_KOMBI_DO_SORVETE=Kombi do Sorvete",
+    "MAP_CAR_EMOTIONS_BRAZIL_PORTUGUESE_LIMUSINE=Limusine"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "createOverscrollEffect",
+    "cnull cannot be cast to non-null type androidx.compose.foundation.AndroidEdgeEffectOverscrollFactory",
+    "access$getDefaultGlowColor",
+    "$access$getDefaultGlowPaddingValues$p",
+    "ALandroidx/compose/foundation/AndroidEmbeddedExternalSurfaceState;",
+    "=Landroidx/compose/foundation/BaseAndroidExternalSurfaceState;",
+    "1Landroid/view/TextureView$SurfaceTextureListener;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceScope;",
+    "*Landroidx/compose/foundation/SurfaceScope;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "cnull cannot be cast to non-null type androidx.compose.foundation.AndroidEdgeEffectOverscrollFactory",
+    "access$getDefaultGlowColor",
+    "$access$getDefaultGlowPaddingValues$p",
+    "ALandroidx/compose/foundation/AndroidEmbeddedExternalSurfaceState;",
+    "=Landroidx/compose/foundation/BaseAndroidExternalSurfaceState;",
+    "1Landroid/view/TextureView$SurfaceTextureListener;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceScope;",
+    "*Landroidx/compose/foundation/SurfaceScope;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceState;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "$access$getDefaultGlowPaddingValues$p",
+    "ALandroidx/compose/foundation/AndroidEmbeddedExternalSurfaceState;",
+    "=Landroidx/compose/foundation/BaseAndroidExternalSurfaceState;",
+    "1Landroid/view/TextureView$SurfaceTextureListener;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceScope;",
+    "*Landroidx/compose/foundation/SurfaceScope;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceState;",
+    "%Landroid/view/SurfaceHolder$Callback;",
+    "DLandroidx/compose/foundation/AndroidExternalSurfaceZOrder$Companion;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "=Landroidx/compose/foundation/BaseAndroidExternalSurfaceState;",
+    "1Landroid/view/TextureView$SurfaceTextureListener;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceScope;",
+    "*Landroidx/compose/foundation/SurfaceScope;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceState;",
+    "%Landroid/view/SurfaceHolder$Callback;",
+    "DLandroidx/compose/foundation/AndroidExternalSurfaceZOrder$Companion;",
+    ":Landroidx/compose/foundation/AndroidExternalSurfaceZOrder;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceScope;",
+    "*Landroidx/compose/foundation/SurfaceScope;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceState;",
+    "%Landroid/view/SurfaceHolder$Callback;",
+    "DLandroidx/compose/foundation/AndroidExternalSurfaceZOrder$Companion;",
+    ":Landroidx/compose/foundation/AndroidExternalSurfaceZOrder;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "*Landroidx/compose/foundation/SurfaceScope;",
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceState;",
+    "%Landroid/view/SurfaceHolder$Callback;",
+    "DLandroidx/compose/foundation/AndroidExternalSurfaceZOrder$Companion;",
+    ":Landroidx/compose/foundation/AndroidExternalSurfaceZOrder;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "9Landroidx/compose/foundation/AndroidExternalSurfaceState;",
+    "%Landroid/view/SurfaceHolder$Callback;",
+    "DLandroidx/compose/foundation/AndroidExternalSurfaceZOrder$Companion;",
+    ":Landroidx/compose/foundation/AndroidExternalSurfaceZOrder;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "%Landroid/view/SurfaceHolder$Callback;",
+    "DLandroidx/compose/foundation/AndroidExternalSurfaceZOrder$Companion;",
+    ":Landroidx/compose/foundation/AndroidExternalSurfaceZOrder;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "DLandroidx/compose/foundation/AndroidExternalSurfaceZOrder$Companion;",
+    ":Landroidx/compose/foundation/AndroidExternalSurfaceZOrder;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    ":Landroidx/compose/foundation/AndroidExternalSurfaceZOrder;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda7;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda0;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda7;",
+    "[Landroidx/compose/foundation/AndroidExternalSurface_androidKt$AndroidExternalSurface$1$1$1;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda1;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda7;",
+    "[Landroidx/compose/foundation/AndroidExternalSurface_androidKt$AndroidExternalSurface$1$1$1;",
+    "Landroid/view/SurfaceView;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda2;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda7;",
+    "[Landroidx/compose/foundation/AndroidExternalSurface_androidKt$AndroidExternalSurface$1$1$1;",
+    "Landroid/view/SurfaceView;",
+    ">Landroidx/compose/foundation/AndroidExternalSurface_androidKt;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda3;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda7;",
+    "[Landroidx/compose/foundation/AndroidExternalSurface_androidKt$AndroidExternalSurface$1$1$1;",
+    "Landroid/view/SurfaceView;",
+    ">Landroidx/compose/foundation/AndroidExternalSurface_androidKt;",
+    "destretchMultiplier-GyEprt8"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda4;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda5;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda7;",
+    "[Landroidx/compose/foundation/AndroidExternalSurface_androidKt$AndroidExternalSurface$1$1$1;",
+    "Landroid/view/SurfaceView;",
+    ">Landroidx/compose/foundation/AndroidExternalSurface_androidKt;",
+    "destretchMultiplier-GyEprt8",
+    "getSideEffect-WNlRxjI"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda6;",
+    "XLandroidx/compose/foundation/AndroidExternalSurface_androidKt$$ExternalSyntheticLambda7;",
+    "[Landroidx/compose/foundation/AndroidExternalSurface_androidKt$AndroidExternalSurface$1$1$1;",
+    "Landroid/view/SurfaceView;",
+    ">Landroidx/compose/foundation/AndroidExternalSurface_androidKt;",
+    "destretchMultiplier-GyEprt8",
+    "getSideEffect-WNlRxjI",
+    "getDefaultGlowColor",
+    " rememberPlatformOverscrollEffect"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "drawRect-AsUm42w$default",
+    "onMeasureResultChanged",
+    "getOutline$lambda$0",
+    "createOutline-Pq9zytI",
+    "aLandroidx/compose/foundation/BaseAndroidExternalSurfaceState$dispatchSurfaceCreated$1$receiver$1;",
+    "3Landroidx/compose/foundation/SurfaceCoroutineScope;",
+    "VLandroidx/compose/foundation/BaseAndroidExternalSurfaceState$dispatchSurfaceCreated$1;",
+    "FLandroidx/compose/foundation/BasicMarqueeKt$$ExternalSyntheticLambda0;",
+    ",Landroidx/compose/foundation/MarqueeSpacing;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "getOutline$lambda$0",
+    "createOutline-Pq9zytI",
+    "aLandroidx/compose/foundation/BaseAndroidExternalSurfaceState$dispatchSurfaceCreated$1$receiver$1;",
+    "3Landroidx/compose/foundation/SurfaceCoroutineScope;",
+    "VLandroidx/compose/foundation/BaseAndroidExternalSurfaceState$dispatchSurfaceCreated$1;",
+    "FLandroidx/compose/foundation/BasicMarqueeKt$$ExternalSyntheticLambda0;",
+    ",Landroidx/compose/foundation/MarqueeSpacing;",
+    ",Landroidx/compose/foundation/BasicMarqueeKt;",
+    "2Landroidx/compose/foundation/BasicTooltipDefaults;"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "Alpha",
+    "AlphaId",
+    "AmbientShadowColor",
+    "AnchorInfo(direction=",
+    "&AndroidEmbeddedExternalSurface-sv6N_fY",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$0$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$1$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "AlphaId",
+    "AmbientShadowColor",
+    "AnchorInfo(direction=",
+    "&AndroidEmbeddedExternalSurface-sv6N_fY",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$0$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$1$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "AmbientShadowColor",
+    "AnchorInfo(direction=",
+    "&AndroidEmbeddedExternalSurface-sv6N_fY",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$0$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$1$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder="
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "AnchorInfo(direction=",
+    "&AndroidEmbeddedExternalSurface-sv6N_fY",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$0$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$1$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "&AndroidEmbeddedExternalSurface-sv6N_fY",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$0$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$1$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$1$0"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$0$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$1$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$1$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$2$0"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$1$0",
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$1$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$2$0",
+    "'AndroidExternalSurface_58FFMhA$lambda$3"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "1AndroidEmbeddedExternalSurface_sv6N_fY$lambda$2$0",
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$1$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$2$0",
+    "'AndroidExternalSurface_58FFMhA$lambda$3",
+    ",AndroidLegacyPlatformTextInputServiceAdapter"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "/AndroidEmbeddedExternalSurface_sv6N_fY$lambda$3",
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$1$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$2$0",
+    "'AndroidExternalSurface_58FFMhA$lambda$3",
+    ",AndroidLegacyPlatformTextInputServiceAdapter",
+    "AndroidTextInputSession"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "AndroidExternalSurface-58FFMhA",
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$1$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$2$0",
+    "'AndroidExternalSurface_58FFMhA$lambda$3",
+    ",AndroidLegacyPlatformTextInputServiceAdapter",
+    "AndroidTextInputSession",
+    "AndroidView"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "$AndroidExternalSurfaceZOrder(zOrder=",
+    ")AndroidExternalSurface_58FFMhA$lambda$0$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$1$0",
+    ")AndroidExternalSurface_58FFMhA$lambda$2$0",
+    "'AndroidExternalSurface_58FFMhA$lambda$3",
+    ",AndroidLegacyPlatformTextInputServiceAdapter",
+    "AndroidTextInputSession",
+    "AndroidView",
+    "AnimData(anim="
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    ";androidx.compose.animation.animateColor (Transition.kt:112)",
+    ":androidx.compose.animation.animateColor (Transition.kt:97)",
+    "Fandroidx.compose.animation.animateColor.<anonymous> (Transition.kt:62)",
+    "kandroidx.compose.animation.defaultDecayAnimationSpec (AndroidActualDefaultDecayAnimationSpec.android.kt:23)",
+    "bandroidx.compose.foundation.AndroidEmbeddedExternalSurface (AndroidExternalSurface.android.kt:443)",
+    "Zandroidx.compose.foundation.AndroidExternalSurface (AndroidExternalSurface.android.kt:279)",
+    "Aandroidx.compose.foundation.BasicTooltipBox (BasicTooltip.kt:123)",
+    "@androidx.compose.foundation.BasicTooltipBox (BasicTooltip.kt:84)",
+    "Landroidx.compose.foundation.BasicTooltipBox.<anonymous> (BasicTooltip.kt:92)"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    ":androidx.compose.animation.animateColor (Transition.kt:97)",
+    "Fandroidx.compose.animation.animateColor.<anonymous> (Transition.kt:62)",
+    "kandroidx.compose.animation.defaultDecayAnimationSpec (AndroidActualDefaultDecayAnimationSpec.android.kt:23)",
+    "bandroidx.compose.foundation.AndroidEmbeddedExternalSurface (AndroidExternalSurface.android.kt:443)",
+    "Zandroidx.compose.foundation.AndroidExternalSurface (AndroidExternalSurface.android.kt:279)",
+    "Aandroidx.compose.foundation.BasicTooltipBox (BasicTooltip.kt:123)",
+    "@androidx.compose.foundation.BasicTooltipBox (BasicTooltip.kt:84)",
+    "Landroidx.compose.foundation.BasicTooltipBox.<anonymous> (BasicTooltip.kt:92)",
+    "Oandroidx.compose.foundation.BasicTooltipBoxAndroid (BasicTooltip.android.kt:61)"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "`androidx.compose.foundation.contextmenu.ContextMenuScope.item.<anonymous> (ContextMenuUi.kt:297)",
+    "^androidx.compose.foundation.contextmenu.computeContextMenuColors (ContextMenuUi.android.kt:32)",
+    "^androidx.compose.foundation.contextmenu.computeContextMenuColors (ContextMenuUi.android.kt:41)",
+    "Aandroidx.compose.foundation.isSystemInDarkTheme (DarkTheme.kt:36)",
+    "oandroidx.compose.foundation.rememberAndroidEmbeddedExternalSurfaceState (AndroidExternalSurface.android.kt:381)",
+    "gandroidx.compose.foundation.rememberAndroidExternalSurfaceState (AndroidExternalSurface.android.kt:187)",
+    "Kandroidx.compose.foundation.rememberBasicTooltipState (BasicTooltip.kt:278)",
+    "Mandroidx.compose.foundation.style.rememberStyleResolver (StyleResolver.kt:48)",
+    "androidx.compose.foundation.text.contextmenu.internal.ComposableSingletons$DefaultTextContextMenuDropdownProvider_androidKt.<get-lambda$-1357803046>.<anonymous> (DefaultTextContextMenuDropdownProvider"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "^androidx.compose.foundation.contextmenu.computeContextMenuColors (ContextMenuUi.android.kt:32)",
+    "^androidx.compose.foundation.contextmenu.computeContextMenuColors (ContextMenuUi.android.kt:41)",
+    "Aandroidx.compose.foundation.isSystemInDarkTheme (DarkTheme.kt:36)",
+    "oandroidx.compose.foundation.rememberAndroidEmbeddedExternalSurfaceState (AndroidExternalSurface.android.kt:381)",
+    "gandroidx.compose.foundation.rememberAndroidExternalSurfaceState (AndroidExternalSurface.android.kt:187)",
+    "Kandroidx.compose.foundation.rememberBasicTooltipState (BasicTooltip.kt:278)",
+    "Mandroidx.compose.foundation.style.rememberStyleResolver (StyleResolver.kt:48)",
+    "androidx.compose.foundation.text.contextmenu.internal.ComposableSingletons$DefaultTextContextMenuDropdownProvider_androidKt.<get-lambda$-1357803046>.<anonymous> (DefaultTextContextMenuDropdownProvider",
+    "androidx.compose.foundation.text.contextmenu.internal.ComposableSingletons$DefaultTextContextMenuDropdownProvider_androidKt.<get-lambda$129995601>.<anonymous> (DefaultTextContextMenuDropdownProvider.a"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "registry",
+    "regularPolygon",
+    "regularPolygon$default",
+    "regularPolygonVertices-0AR0LA0",
+    "+rememberAndroidEmbeddedExternalSurfaceState",
+    "#rememberAndroidExternalSurfaceState",
+    "!rememberAnimatedMagnifierPosition",
+    "*rememberAnimatedMagnifierPosition$lambda$1",
+    "rememberBackdropScaffoldState"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes.dex",
+   "s": [
+    "regularPolygon",
+    "regularPolygon$default",
+    "regularPolygonVertices-0AR0LA0",
+    "+rememberAndroidEmbeddedExternalSurfaceState",
+    "#rememberAndroidExternalSurfaceState",
+    "!rememberAnimatedMagnifierPosition",
+    "*rememberAnimatedMagnifierPosition$lambda$1",
+    "rememberBackdropScaffoldState",
+    "(rememberBackdropScaffoldState$lambda$0$0"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes10.dex",
+   "s": [
+    "range",
+    "read",
+    "readAttributes",
+    "readByte",
+    "readExternal",
+    "readInt",
+    "readLine",
+    "readLong",
+    "readObject"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes2.dex",
+   "s": [
+    "addEnergyLevelListener",
+    "addEvStatusListener",
+    "addEventListener",
+    "addExactOrElse",
+    "addExternalUse",
+    "#addExtraSupportedOutputSizesByClass",
+    "$addExtraSupportedOutputSizesByFormat",
+    "addFactory",
+    "addFallbackOption"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes3.dex",
+   "s": [
+    " maybeReportErrorResultCodeCreate",
+    ")maybeReportErrorResultCodeCreate$lambda$0",
+    "<maybeReportErrorResultCodeGet$credentials_play_services_auth",
+    "&maybeReportErrorResultCodeGet$lambda$0",
+    ")maybeRequestReadExternalStoragePermission",
+    "!maybeRequestReadStoragePermission",
+    "%maybeRestoreBackupHardwareBufferFrame",
+    "maybeResyncToNextLevel1Element",
+    "maybeRun"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes5.dex",
+   "s": [
+    "-$$Nest$maddExemptRegulatedArea",
+    "\"-$$Nest$maddExistenceConfirmations",
+    "-$$Nest$maddExperimentalData",
+    "-$$Nest$maddExtensionVersion",
+    "-$$Nest$maddExternalId",
+    "-$$Nest$maddFeature",
+    "-$$Nest$maddFeatureBytes",
+    "-$$Nest$maddFeatureOriginators",
+    "-$$Nest$maddFeatures"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes5.dex",
+   "s": [
+    "GCONFIG_VALUE_TRIP_OVERVIEW_VEHICLE_TYPE_SELECTOR_USE_MAX_SHOWS_EXTENDED",
+    "*CONFIG_VALUE_TRIP_OVERVIEW_WEATHER_ENABLED",
+    "-CONFIG_VALUE_TRIP_OVERVIEW_WEATHER_IS_PHANTOM",
+    " CONFIG_VALUE_TTS_V2_FILES_SUFFIX",
+    "3CONFIG_VALUE_TTS_VOICE_FILE_LOADED_FROM_TTS_GATEWAY",
+    "CONFIG_VALUE_TTS_VOICE_ID",
+    "#CONFIG_VALUE_U16_IS_FEATURE_ENABLED",
+    "CONFIG_VALUE_U16_LEARN_MORE_URL",
+    "\"CONFIG_VALUE_U16_MAXIMUM_VALID_AGE"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes5.dex",
+   "s": [
+    "addExistenceConfirmations",
+    "addExperimentalData",
+    "addExtension",
+    "addExtensionVersion",
+    "addExternalId",
+    "addFavPlaceLogo",
+    "addFavPlaceName",
+    "addFeature",
+    "addFeatureBytes"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes5.dex",
+   "s": [
+    "zoomOutTap()V",
+    "zoomRequests",
+    " {serializeNulls:false,factories:",
+    "}) didCrashPreviousely{",
+    " Not a Dexter config! ",
+    "73V72V7",
+    "]7IW7",
+    "]7IW7",
+    "x7IW7"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "#-$$Nest$mclearIgnorePreferredRoutes",
+    "-$$Nest$mclearIncludesFerryRide",
+    "-$$Nest$mclearInformationCard",
+    "-$$Nest$mclearInsightAnswerType",
+    "#-$$Nest$mclearInsightDexterVoiceKey",
+    "-$$Nest$mclearInsightVoiceData",
+    "-$$Nest$mclearInstruction",
+    ")-$$Nest$mclearInstructionAnnouncementData",
+    "-$$Nest$mclearInstructionMode"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "!-$$Nest$msetIgnorePreferredRoutes",
+    "-$$Nest$msetIncludesFerryRide",
+    "-$$Nest$msetInformationCard",
+    "-$$Nest$msetInsightAnswerType",
+    "!-$$Nest$msetInsightDexterVoiceKey",
+    "&-$$Nest$msetInsightDexterVoiceKeyBytes",
+    "-$$Nest$msetInsightVoiceData",
+    "-$$Nest$msetInstruction",
+    "'-$$Nest$msetInstructionAnnouncementData"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "-$$Nest$msetIncludesFerryRide",
+    "-$$Nest$msetInformationCard",
+    "-$$Nest$msetInsightAnswerType",
+    "!-$$Nest$msetInsightDexterVoiceKey",
+    "&-$$Nest$msetInsightDexterVoiceKeyBytes",
+    "-$$Nest$msetInsightVoiceData",
+    "-$$Nest$msetInstruction",
+    "'-$$Nest$msetInstructionAnnouncementData",
+    "-$$Nest$msetInstructionMode"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "INSIGHT_CLOSE",
+    "INSIGHT_CTA1",
+    "INSIGHT_CTA2",
+    "INSIGHT_DESCRIPTION",
+    "%INSIGHT_DEXTER_VOICE_KEY_FIELD_NUMBER",
+    "INSIGHT_FEEDBACK",
+    "INSIGHT_FRAME",
+    "INSIGHT_ICON",
+    "INSIGHT_MULTIPLE_CHOICE_ITEM"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "VOICE_GUIDANCE_MODE_UNSPECIFIED",
+    "%VOICE_GUIDANCE_MODE_UNSPECIFIED_VALUE",
+    "VOICE_ID_FIELD_NUMBER",
+    "VOICE_PACK",
+    "VOICE_SERVER_ERROR",
+    "VOICE_SETTINGS",
+    "VOICE_SETTINGS_CURRENT_SECTION",
+    "VOICE_SETTINGS_CUSTOM_NEW_VOICE",
+    "VOICE_SETTINGS_CUSTOM_SECTION"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "clearIgnorePreferredRoutes",
+    "clearIncludesFerryRide",
+    "clearInformationCard",
+    "clearInsightAnswerType",
+    "clearInsightDexterVoiceKey",
+    "clearInsightVoiceData",
+    "clearInstruction",
+    " clearInstructionAnnouncementData",
+    "clearInstructionMode"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "deviceName",
+    "deviceType",
+    "device_policy",
+    "devices",
+    "dexter.gcp.wazestg.com",
+    "dexter.waze.com",
+    "dialog",
+    "dialog$default",
+    "dialogActions"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "deviceType",
+    "device_policy",
+    "devices",
+    "dexter.gcp.wazestg.com",
+    "dexter.waze.com",
+    "dialog",
+    "dialog$default",
+    "dialogActions",
+    "dialogCta"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "downloadPromptSetNTV",
+    "downloadResourceCallbackJNI",
+    "downloadResourceNTV",
+    "downloadState",
+    "downloadTtsFromVoiceServerJNI",
+    "\"downloadVoiceInstructions. Route: ",
+    "downloader",
+    "-downloading recorded voice for promptListSet ",
+    "downloads are ready for voice "
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "getInsets",
+    "getInsetsController",
+    "getInside",
+    "getInsightAnswerType",
+    "getInsightDexterVoiceKey",
+    "getInsightDexterVoiceKeyBytes",
+    "getInsightVoiceData",
+    "getInstallParameters",
+    "getInstallationUrl"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "getInsetsController",
+    "getInside",
+    "getInsightAnswerType",
+    "getInsightDexterVoiceKey",
+    "getInsightDexterVoiceKeyBytes",
+    "getInsightVoiceData",
+    "getInstallParameters",
+    "getInstallationUrl",
+    "getInstance"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "hasImageUrl",
+    "hasIncludesFerryRide",
+    "hasInformationCard",
+    "hasInsightAnswerType",
+    "hasInsightDexterVoiceKey",
+    "hasInsightVoiceData",
+    "hasInstruction",
+    "hasInstructionAnnouncementData",
+    "hasInstructionMode"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "inset",
+    "insight",
+    "insight()V",
+    "insightCards",
+    "insightDexterVoiceKey_",
+    "insightFTE",
+    "insightFTE()V",
+    "insightVoiceData_",
+    "insightfte"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "readByte",
+    "readByteArray",
+    "readContinuationHeader",
+    "readDouble",
+    "readExternal",
+    "readFloat",
+    "readInt",
+    "readIntArray",
+    "readLine"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "setIncludesFerryRide",
+    "setInformationCard",
+    "setInputType",
+    "setInsightAnswerType",
+    "setInsightDexterVoiceKey",
+    "setInsightDexterVoiceKeyBytes",
+    "setInsightVoiceData",
+    "setInstallParameters",
+    "setInstruction"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes7.dex",
+   "s": [
+    "setInformationCard",
+    "setInputType",
+    "setInsightAnswerType",
+    "setInsightDexterVoiceKey",
+    "setInsightDexterVoiceKeyBytes",
+    "setInsightVoiceData",
+    "setInstallParameters",
+    "setInstruction",
+    "setInstructionAnnouncementData"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes8.dex",
+   "s": [
+    "-$$Nest$maddExceptionalHourDays",
+    "-$$Nest$maddExcludedCategories",
+    "#-$$Nest$maddExcludedCategoriesBytes",
+    "\"-$$Nest$maddExcludedLoginResponses",
+    "-$$Nest$maddExternalProviders",
+    "-$$Nest$maddExternalReference",
+    "-$$Nest$maddExtra",
+    "-$$Nest$maddFavorite",
+    "-$$Nest$maddFavoriteIds"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes8.dex",
+   "s": [
+    "-$$Nest$maddExcludedCategories",
+    "#-$$Nest$maddExcludedCategoriesBytes",
+    "\"-$$Nest$maddExcludedLoginResponses",
+    "-$$Nest$maddExternalProviders",
+    "-$$Nest$maddExternalReference",
+    "-$$Nest$maddExtra",
+    "-$$Nest$maddFavorite",
+    "-$$Nest$maddFavoriteIds",
+    "-$$Nest$maddFieldPoint"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes8.dex",
+   "s": [
+    "addExceptionalHourDays",
+    "addExcludedCategories",
+    "addExcludedCategoriesBytes",
+    "addExcludedLoginResponses",
+    "addExternalProviders",
+    "addExternalReference",
+    "addExtra",
+    "addFavorite",
+    "addFavoriteIds"
+   ]
+  },
+  {
+   "in": "com.waze.apk!classes8.dex",
+   "s": [
+    "addExcludedCategories",
+    "addExcludedCategoriesBytes",
+    "addExcludedLoginResponses",
+    "addExternalProviders",
+    "addExternalReference",
+    "addExtra",
+    "addFavorite",
+    "addFavoriteIds",
+    "addFieldPoint"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "no routing label styling",
+    "void waze::rendering::navigation::NavigationMapMomentsProviderImpl::ExecuteOnMainThread()",
+    "GetLowResRouteGeom",
+    "third_party/waze/client/waze/src/common/map/rendering/detour_routes_data_setter.cc",
+    "virtual void waze::rendering::navigation::RealtimeExternalPoiAssetsDownloaderImpl::LoadExternalPoiAsset(const std::string &, const ImageScale &)",
+    "third_party/waze/client/cpp_modules/map_navigation/ads/ads_view_model_legacy.cc",
+    "void waze::rendering::SpeedometerDataProviderImpl::UpdateSpeedometerData(std::optional<SpeedometerData>)",
+    "Switching MapAdsContext to %s",
+    "An impression timer is already active for ad_id: %s"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "jboolean Java_com_waze_settings_SettingsNativeManager_isMarketplaceVoiceNTV(JNIEnv *, jobject, jstring)",
+    "onSetPushPreferencesResultJNI",
+    "Java_com_waze_sound_SoundNativeManager_initNativeLayerNTV",
+    "Invalid ClientApiType: %d",
+    "Currently selected voice is not TTS, abort DownloadTtsFromVoiceServer request.",
+    "Java_com_waze_sound_VoicesNativeManager_clearInstructionSegmentToPlayAndThenNTV",
+    "onAdClickedJNI",
+    "onUserLocationClickedJNI",
+    "GenerateETALabel"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "void Java_com_waze_settings_SettingsNativeManager_setSearchVoiceAutoNTV(JNIEnv *, jobject)",
+    "void Java_com_waze_sharedrive_data_ShareDriveNativeManager_updateMapSharingDisplayNTV(JNIEnv *, jobject, jboolean)",
+    "getTrustlessTokenJNI",
+    "bool TtsNativeManager_cacheExists(const std::string &)",
+    "downloadTtsFromVoiceServerJNI",
+    "ignoring subtype %d, mainType is enough",
+    "([BII)V",
+    "WazeMapRoutingLabelGenerator: callback not found for id %lld",
+    "third_party/waze/client/waze/src/android/android/JNI/WazeMapWidgetNativeRenderer_JNI.cc"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "void Java_com_waze_resume_1drive_ResumeDriveNativeManager_initializeNTV(JNIEnv *, jobject)",
+    "void Java_com_waze_modules_routing_RouteRequestNativeManager_initNativeLayerNTV(JNIEnv *, jobject)",
+    "onGasTypesUpdatedJNI",
+    "Java_com_waze_sound_SoundNativeManager_soundCallbackNTV",
+    "void TtsNativeManager_DownloadTtsFromVoiceServer(const std::string &, std::function<void (bool)>)",
+    "TtsNativeManager_DownloadTtsFromVoiceServer",
+    "updateMapConfigurationNTV(handle_touch: %d)",
+    "unsupported cutTrailingBehavior %d",
+    "UpdateMapContent"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "void Java_com_waze_modules_routing_RouteRequestNativeManager_initNativeLayerNTV(JNIEnv *, jobject)",
+    "onGasTypesUpdatedJNI",
+    "Java_com_waze_sound_SoundNativeManager_soundCallbackNTV",
+    "void TtsNativeManager_DownloadTtsFromVoiceServer(const std::string &, std::function<void (bool)>)",
+    "TtsNativeManager_DownloadTtsFromVoiceServer",
+    "updateMapConfigurationNTV(handle_touch: %d)",
+    "unsupported cutTrailingBehavior %d",
+    "UpdateMapContent",
+    "expecting geometry provider"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "Error reading from map file -- aborting",
+    "map download done",
+    "curr point is null",
+    "TTS Engine. Initializing TTS.",
+    "tts_download_text_from_voice_server_if_needed",
+    "TTS Engine. Cannot add nullptr texts to the playlist",
+    "tts_apptext_available",
+    "Invalid URL",
+    "venue_address="
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "_clear_suspensions",
+    "[TILE] Unexpected error on tiles %s: %s",
+    "__ Shutting down the tile storage __",
+    "Traffic bar feature disabled (%d)",
+    "Current guidance type is not TTS, abort platform_tts_download_text_from_voice_server request.",
+    "TTS_APPTEXT_MESSAGE_FROM_FRIEND",
+    "acvp=",
+    "event_validate=",
+    "ads_channel="
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "Can't draw street label: %s label width: %d ",
+    "NWM: invalid polygon data",
+    "failed to update alert position: %llu",
+    "AddTileInsight",
+    "Add3DExternalPoi",
+    "Failed to parse `f' line (e.g. a zero value for vertex index or invalid relative vertex index). Line ",
+    "Returning all edges (max_results/max_distance not set)",
+    "Shape vertex was not indexed",
+    " num_elts="
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "N4waze14callback_utils19NonCopyableFunctionIFvbRKNS_10Downloader21DownloadResultContextEEE10HolderImplIZZNS_16CallbackListBaseINSt6__ndk115recursive_mutexEJbS5_EE12RegisterOnceEOS7_ENKUlRT_E_clINSC_8I",
+    "NSt6__ndk110__function6__funcIZZZN4waze16CallbackListBaseINS_15recursive_mutexEJbRKNS2_10Downloader21DownloadResultContextEEE12RegisterOnceEONS2_14callback_utils19NonCopyableFunctionIFvbS8_EEEENKUlRT_",
+    "ZZZN4waze16CallbackListBaseINSt6__ndk115recursive_mutexEJbRKNS_10Downloader21DownloadResultContextEEE12RegisterOnceEONS_14callback_utils19NonCopyableFunctionIFvbS6_EEEENKUlRT_E_clINS7_8InternalEEEDaSE",
+    "ZN4waze16CallbackListBaseINSt6__ndk115recursive_mutexEJbRKNS_10Downloader21DownloadResultContextEEE12RegisterOnceEONS_14callback_utils19NonCopyableFunctionIFvbS6_EEEEUlRT_E_",
+    "N4waze14callback_utils19NonCopyableFunctionIFvbRKNS_10Downloader21DownloadResultContextEEE10HolderImplIZNS_9rendering10navigation39RealtimeExternalPoiAssetsDownloaderImpl20LoadExternalPoiAssetERKNSt6_",
+    "N4waze14callback_utils19NonCopyableFunctionIFvbRKNS_10Downloader21DownloadResultContextEEE10HolderImplIZNS_9rendering10navigation39RealtimeExternalPoiAssetsDownloaderImpl20LoadExternalPoiAssetERKNSt6_",
+    "NSt6__ndk110__function6__funcIZNK4waze16CallbackListBaseINS_15recursive_mutexEJbRKNS2_10Downloader21DownloadResultContextEEE7TriggerEbS8_EUlRT_E_NS_9allocatorISC_EEFNS_6vectorINS_10shared_ptrINS2_15Ca",
+    "NSt6__ndk110__function6__baseIFNS_6vectorINS_10shared_ptrIN4waze15CallbackStorageEEENS_9allocatorIS6_EEEERNS4_16CallbackListBaseINS_15recursive_mutexEJbRKNS4_10Downloader21DownloadResultContextEEE8Int",
+    "ZNK4waze16CallbackListBaseINSt6__ndk115recursive_mutexEJbRKNS_10Downloader21DownloadResultContextEEE7TriggerEbS6_EUlRT_E_"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "NSt6__ndk110__function6__funcIZZZN4waze16CallbackListBaseINS_15recursive_mutexEJbRKNS2_10Downloader21DownloadResultContextEEE12RegisterOnceEONS2_14callback_utils19NonCopyableFunctionIFvbS8_EEEENKUlRT_",
+    "ZZZN4waze16CallbackListBaseINSt6__ndk115recursive_mutexEJbRKNS_10Downloader21DownloadResultContextEEE12RegisterOnceEONS_14callback_utils19NonCopyableFunctionIFvbS6_EEEENKUlRT_E_clINS7_8InternalEEEDaSE",
+    "ZN4waze16CallbackListBaseINSt6__ndk115recursive_mutexEJbRKNS_10Downloader21DownloadResultContextEEE12RegisterOnceEONS_14callback_utils19NonCopyableFunctionIFvbS6_EEEEUlRT_E_",
+    "N4waze14callback_utils19NonCopyableFunctionIFvbRKNS_10Downloader21DownloadResultContextEEE10HolderImplIZNS_9rendering10navigation39RealtimeExternalPoiAssetsDownloaderImpl20LoadExternalPoiAssetERKNSt6_",
+    "N4waze14callback_utils19NonCopyableFunctionIFvbRKNS_10Downloader21DownloadResultContextEEE10HolderImplIZNS_9rendering10navigation39RealtimeExternalPoiAssetsDownloaderImpl20LoadExternalPoiAssetERKNSt6_",
+    "NSt6__ndk110__function6__funcIZNK4waze16CallbackListBaseINS_15recursive_mutexEJbRKNS2_10Downloader21DownloadResultContextEEE7TriggerEbS8_EUlRT_E_NS_9allocatorISC_EEFNS_6vectorINS_10shared_ptrINS2_15Ca",
+    "NSt6__ndk110__function6__baseIFNS_6vectorINS_10shared_ptrIN4waze15CallbackStorageEEENS_9allocatorIS6_EEEERNS4_16CallbackListBaseINS_15recursive_mutexEJbRKNS4_10Downloader21DownloadResultContextEEE8Int",
+    "ZNK4waze16CallbackListBaseINSt6__ndk115recursive_mutexEJbRKNS_10Downloader21DownloadResultContextEEE7TriggerEbS6_EUlRT_E_",
+    "NSt6__ndk110__function6__funcIZN4waze16CallbackListBaseINS_15recursive_mutexEJbRKNS2_10Downloader21DownloadResultContextEEE19CallbackStorageImpl7TriggerEbS8_EUlvE_NS_9allocatorISB_EEFvvEEE"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "value",
+    "2..linqmap.proto.venue.ChargingStationAttributes",
+    "info",
+    ".linqmap.proto.venue.FieldInfo\"",
+    "VenueFieldExternalProvider",
+    "value",
+    "2%.linqmap.proto.venue.ExternalProvider",
+    "info",
+    ".linqmap.proto.venue.FieldInfo\"n"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "com.waze.jni.protos.modules.navigation.AlternativeHovRouteInfo.HovInforequired_permits",
+    "com.waze.jni.protos.modules.navigation.StartNavigationResponseserver_desc",
+    "com.waze.jni.protos.nav_connect.NavConnectState.PendingTokenValidationexternal_trip_token",
+    "com.waze.jni.protos.nav_connect.NavConnectState.PendingUserConsentexternal_trip_token",
+    "com.waze.jni.protos.nav_connect.NavConnectState.Pausedexternal_trip_token",
+    "com.waze.jni.protos.nav_connect.NavConnectState.Activeexternal_trip_token",
+    "com.waze.jni.protos.nav_connect.NavConnectPartnerAppInfopartner_app_idtitleprivacy_policy_urlisv_business_nameisv_privacy_policy_url",
+    "com.waze.jni.protos.navigate.NearbyStationProtoresultvalueiconaddress",
+    "com.waze.jni.protos.NavResultDataProto.TollInfotoll_currency_codeaction_urlpass_based_missing_pass_namepass_based_user_pass_name"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "stats.events.GuidanceTriggersReceivedStatroute_uuid",
+    "stats.events.InboxOpenFromPushStatmessage_id",
+    "stats.events.MapRenderingEngineCompletedLoadingStatresult",
+    "stats.events.TileParsingErrorStaterror_message",
+    "stats.events.NavConnectConsentScreenSkippedStatpartner_app_idexternal_trip_token",
+    "stats.events.NavConnectServerRequestResultStatexternal_trip_tokenpartner_app_id",
+    "stats.events.NavConnectTripEndedStatpartner_app_idexternal_trip_token",
+    "stats.events.DriveTypeStatplanned_drive_id",
+    "stats.events.DownloaderFailedDownloadStaterror_messageresource_nameresource_url"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "stats.events.MapRenderingEngineCompletedLoadingStatresult",
+    "stats.events.TileParsingErrorStaterror_message",
+    "stats.events.NavConnectConsentScreenSkippedStatpartner_app_idexternal_trip_token",
+    "stats.events.NavConnectServerRequestResultStatexternal_trip_tokenpartner_app_id",
+    "stats.events.NavConnectTripEndedStatpartner_app_idexternal_trip_token",
+    "stats.events.DriveTypeStatplanned_drive_id",
+    "stats.events.DownloaderFailedDownloadStaterror_messageresource_nameresource_url",
+    "stats.events.RealtimeRequestErrorStaterror_internal_code",
+    "stats.events.ServerRequestResultDatafailure_reason"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "stats.events.TransportSdkButtonClickedStattype",
+    "stats.events.AudiokitPlayerClickedStatpartner_name",
+    "stats.events.MusicSettingsStatpartner_name",
+    "stats.events.AudiokitPartnerIconClickedStatpartner_name",
+    "stats.events.NavConnectButtonClickedStatpartner_app_idexternal_trip_token",
+    "stats.events.NavConnectConsentScreenShownStatpartner_app_idexternal_trip_tokenconsent_version",
+    "stats.events.NavConnectConsentScreenClickedStatpartner_app_idexternal_trip_tokenconsent_version",
+    "stats.events.MessageBoxClickedStatactiontexttitle",
+    "stats.events.MessageBoxShownStattexttitle"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "stats.events.AudiokitPlayerClickedStatpartner_name",
+    "stats.events.MusicSettingsStatpartner_name",
+    "stats.events.AudiokitPartnerIconClickedStatpartner_name",
+    "stats.events.NavConnectButtonClickedStatpartner_app_idexternal_trip_token",
+    "stats.events.NavConnectConsentScreenShownStatpartner_app_idexternal_trip_tokenconsent_version",
+    "stats.events.NavConnectConsentScreenClickedStatpartner_app_idexternal_trip_tokenconsent_version",
+    "stats.events.MessageBoxClickedStatactiontexttitle",
+    "stats.events.MessageBoxShownStattexttitle",
+    "stats.events.PlacesNearDestinationShownStatcurrent_etavenue_id"
+   ]
+  },
+  {
+   "in": "config.armeabi_v7a.apk!lib/armeabi-v7a/libwaze.so",
+   "s": [
+    "stats.events.MusicSettingsStatpartner_name",
+    "stats.events.AudiokitPartnerIconClickedStatpartner_name",
+    "stats.events.NavConnectButtonClickedStatpartner_app_idexternal_trip_token",
+    "stats.events.NavConnectConsentScreenShownStatpartner_app_idexternal_trip_tokenconsent_version",
+    "stats.events.NavConnectConsentScreenClickedStatpartner_app_idexternal_trip_tokenconsent_version",
+    "stats.events.MessageBoxClickedStatactiontexttitle",
+    "stats.events.MessageBoxShownStattexttitle",
+    "stats.events.PlacesNearDestinationShownStatcurrent_etavenue_id",
+    "stats.events.NavigationOptionsMenuClickedStatvenue_id"
+   ]
+  }
+ ],
  "kind": "XAPK",
  "size": 169477391
 }
