@@ -1095,10 +1095,10 @@ function vGuide(v){
     <ol class="gsteps">
       <li><b>מחברים את הטלפון בכבל</b> למחשב עם Chrome או Edge.</li>
       <li><b>טלפון שמופיע בפאנל</b>: עמוד המכשיר ← "פרטים" ← "גרסה ועדכונים" ← "שדרוג בכבל". <b>טלפון שלא התחבר אף פעם</b>: <a href="#install">התקנה והורדות</a> ← "שדרוג גרסה בכבל" ← "הטלפון לא ברשימה", ויוצרים קוד לפי מספר הקובץ ומספר הקוד שמוצגים בטלפון.</li>
-      <li><b>בטלפון</b>: קיידרואיד ← תפריט (⋮) ← "עדכון בכבל (מתקין)", ומקלידים את הקוד מהפאנל.</li>
-      <li><b>בפאנל</b>: "הקוד הוקלד, המשך" ← "התחבר". השדרוג מתחיל לבד. ההגדרות והחסימה נשארות.</li></ol>
+      <li><b>טלפון עם אינטרנט</b>: לוחצים בפאנל "פתיחת החיבור" ופותחים את קיידרואיד בטלפון. אין קוד. <b>טלפון בלי אינטרנט</b>: בטלפון, קיידרואיד ← תפריט (⋮) ← "עדכון בכבל (מתקין)", ומקלידים את הקוד מהפאנל.</li>
+      <li><b>בפאנל</b>: "התחבר". השדרוג מתחיל לבד. ההגדרות והחסימה נשארות.</li></ol>
     <ul class="gl"><li><b>שהטלפון לא יוריד לבד מהחבילה</b>: באותו כרטיס, "גרסה ועדכונים", מדליקים "לא להוריד עדכונים דרך חבילת הגלישה". אז הוא מתעדכן לבד רק בוויי-פיי.</li>
-    <li><b>דרישות</b>: קיידרואיד 0.9.9.76 ומעלה בטלפון. המתג דורש 0.9.9.90.</li></ul>`],
+    <li><b>דרישות</b>: קיידרואיד 0.9.9.76 ומעלה בטלפון. פתיחה בלי קוד דורשת 0.9.9.88, והרשאת שחרור למתקין. המתג דורש 0.9.9.90.</li></ul>`],
   ["usbupd","עדכון בכבל: כל הגדרה, בלי אינטרנט בטלפון",`
     <p>כשמכשיר לא מתחבר לאינטרנט (או אף פעם לא התחבר) ורוצים לשנות בו יותר ממסלול: וויפי, הודעות, אפליקציות, כל הגדרה שהיא. קיידרואיד פותח לכמה דקות חיבור בכבל, רק אחרי קוד חד-פעמי מכם, והפאנל עושה את השאר.</p>
     <h4>מה צריך</h4>
@@ -2588,8 +2588,21 @@ const USB_REMOTE_MS=15*60000;
 const usbRemoteOf=d=>{ const r=parse(d.usbRemote)||{}; return r.until>Date.now()?r:null; };
 function usbRemoteCode(d){ try{ const x=JSON.parse(sessionStorage.getItem("kd.usbR."+d._id)||"null"); return x&&x.until>Date.now()&&usbRemoteOf(d)?x.code:null; }catch(e){ return null; } }
 async function sha256hex(v){ const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))); return [...h].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+const canUsbRemote=d=>(me.role==="owner"||me.canRelease)&&d.status!=="released";
+async function usbRemoteOpen(d){
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
+  const h=await sha256hex(await usbToken(code)), until=Date.now()+USB_REMOTE_MS, v=JSON.stringify({at:Date.now(),until,h});
+  await commit([{set:"devices/"+d._id,data:{usbRemote:v},mask:["usbRemote"]},audit(d._id,"usb_remote","15 דקות")]);
+  d.usbRemote=v; try{ sessionStorage.setItem("kd.usbR."+d._id,JSON.stringify({code,until})); }catch(e){}
+  return code;
+}
+async function usbRemoteEnd(d){
+  const v=JSON.stringify({at:Date.now(),until:0,h:""});
+  await commit([{set:"devices/"+d._id,data:{usbRemote:v},mask:["usbRemote"]},audit(d._id,"usb_remote","נסגר")]);
+  d.usbRemote=v; try{ sessionStorage.removeItem("kd.usbR."+d._id); }catch(e){}
+}
 function usbRemoteCard(d){
-  if(!(me.role==="owner"||me.canRelease)||d.status==="released") return "";
+  if(!canUsbRemote(d)) return "";
   const r=usbRemoteOf(d);
   return `<section class="card" id="usbRCard"><div class="hd">${icon("pc")}<h2>ניפוי באגים לחיבור למחשב</h2>${r?`<span class="pill wait">פתוח עד ${new Date(r.until).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}</span>`:""}</div><div class="bd">
     <p class="muted" style="margin-top:0">פותח בטלפון "ניפוי באגים ב-USB" ל-15 דקות, בלי להקליד קוד בטלפון. אחר כך מחברים אותו בכבל למחשב: לעדכון בכבל, להתקנת גרסה, או לבדיקה.</p>
@@ -2600,30 +2613,42 @@ function usbRemoteCard(d){
 }
 function bindUsbRemote(d){
   if($("usbROn")) $("usbROn").onclick=()=>confirmDlg("פתיחת ניפוי באגים","הטלפון יפתח ניפוי באגים ב-USB ל-15 דקות בחיבור הבא שלו. להמשיך?","פתיחה",async()=>{
-    const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
-    const h=await sha256hex(await usbToken(code)), until=Date.now()+USB_REMOTE_MS;
-    await commit([{set:"devices/"+d._id,data:{usbRemote:JSON.stringify({at:Date.now(),until,h})},mask:["usbRemote"]},audit(d._id,"usb_remote","15 דקות")]);
-    try{ sessionStorage.setItem("kd.usbR."+d._id,JSON.stringify({code,until})); }catch(e){}
+    await usbRemoteOpen(d);
     toast("נשלח לטלפון. הוא יפתח את החיבור בחיבור הבא שלו"); load(); });
   if($("usbROff")) $("usbROff").onclick=async()=>{
-    try{ await commit([{set:"devices/"+d._id,data:{usbRemote:JSON.stringify({at:Date.now(),until:0,h:""})},mask:["usbRemote"]},audit(d._id,"usb_remote","נסגר")]);
-      try{ sessionStorage.removeItem("kd.usbR."+d._id); }catch(e){} toast("החיבור ייסגר בחיבור הבא של הטלפון"); load(); }catch(e){ toast("הפעולה נכשלה"); } };
+    try{ await usbRemoteEnd(d); toast("החיבור ייסגר בחיבור הבא של הטלפון"); load(); }catch(e){ toast("הפעולה נכשלה"); } };
   if($("usbRGo")) $("usbRGo").onclick=()=>usbWizard({d});
 }
 function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
   // the download starts while the phone is being connected, so its 10 minutes are not spent on it
   let dlPct=0; const pre=upgrade?releaseApk(p=>{ dlPct=p; }).catch(()=>null):null;
-  const dlg=$("dlg"); let A=null, adb=null, tok=null, st=null, pol=null, done=false;
+  const dlg=$("dlg"); let A=null, adb=null, tok=null, st=null, pol=null, done=false, viaNet=false, mine=false;
   const box=()=>$("dlgIn");
-  const head=(n,t)=>`<div class="uwh"><div class="uws">${["קוד פתיחה","חיבור",upgrade?"שדרוג":"עדכון","סיום"].map((x,i)=>`<span class="${i<n?"ok":i===n?"on":""}">${i<n?"✓":i+1}</span>`).join('<i></i>')}</div><h3>${t}</h3></div>`;
+  const head=(n,t)=>`<div class="uwh"><div class="uws">${["פתיחה","חיבור",upgrade?"שדרוג":"עדכון","סיום"].map((x,i)=>`<span class="${i<n?"ok":i===n?"on":""}">${i<n?"✓":i+1}</span>`).join('<i></i>')}</div><h3>${t}</h3></div>`;
   const close=async()=>{ if(adb){ try{ if(tok&&!done) await usbCmd(A,adb,tok,"close"); }catch(e){} try{ A.close(adb); }catch(e){} } dlg.close(); };
   const fail=(msg,back)=>{ box().insertAdjacentHTML("beforeend",`<div class="note err" style="margin-top:12px">${esc(msg)}</div>`); if(back) back(); };
   // 1. the code
-  const step1=()=>{
-    if(!code&&d){ const rc=usbRemoteCode(d); if(rc){ code=rc; step2(); return; } }
+  const step1=(byCode=false)=>{
+    if(!code&&d&&!byCode){ const rc=usbRemoteCode(d); if(rc){ code=rc; viaNet=true; step2(); return; } }
     if(code){ step1shown(); return; }
+    // a phone that is online: the panel opens it, nothing is typed on the phone
+    const ver=(stateOf(d._id)||{}).appVersion||d.appVersion||"";
+    const net=canUsbRemote(d)&&ver&&!vlt(ver,"0.9.9.88");
+    if(net&&!byCode){
+      box().innerHTML=head(0,(upgrade?"שדרוג גרסה":"עדכון")+" בכבל")+`
+        <ol class="webhow"><li>מחברים את הטלפון בכבל למחשב הזה.</li><li>לוחצים כאן "פתיחת החיבור".</li><li>פותחים את קיידרואיד בטלפון.</li></ol>
+        <p class="muted">אין קוד להקליד. הטלפון צריך אינטרנט רק לרגע הפתיחה, כמעט בלי גלישה. החיבור נסגר לבד אחרי 15 דקות.</p>
+        <div id="uwMsg" class="muted" style="min-height:22px"></div>
+        <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn text" id="uwCode">אין אינטרנט בטלפון? פתיחה עם קוד</button><div class="row" style="gap:8px"><button class="btn text" id="uwX">ביטול</button><button class="btn fill" id="uwGo">פתיחת החיבור</button></div></div>`;
+      $("uwX").onclick=close; $("uwCode").onclick=()=>step1(true);
+      $("uwGo").onclick=async()=>{ const b=$("uwGo"); b.disabled=$("uwCode").disabled=true; $("uwMsg").textContent="שולח לטלפון…";
+        try{ code=await usbRemoteOpen(d); viaNet=mine=true; if(dlg.open) step2(); else usbRemoteEnd(d).catch(()=>{}); }
+        catch(e){ console.error(e); if($("uwMsg")){ $("uwMsg").textContent="השליחה נכשלה. בדקו את האינטרנט במחשב ונסו שוב."; b.disabled=$("uwCode").disabled=false; } } };
+      return;
+    }
     box().innerHTML=head(0,(upgrade?"שדרוג גרסה":"עדכון")+" בכבל: קוד פתיחה")+`
       <p class="muted">אין צורך באינטרנט בטלפון. <b>קודם מחברים את הטלפון בכבל למחשב הזה.</b> אחר כך, בטלפון: קיידרואיד ← תפריט (⋮) ← "עדכון בכבל (מתקין)". מופיע מספר של 8 ספרות.</p>
+      ${!net&&canUsbRemote(d)&&ver?`<p class="muted">בטלפון הזה גרסה ${esc(ver)}. מגרסה 0.9.9.88 אפשר לפתוח מכאן, בלי קוד, כשיש לו אינטרנט.</p>`:""}
       <div class="field"><label class="f" for="uwCh">המספר מהטלפון</label><input id="uwCh" class="num" dir="ltr" inputmode="numeric" placeholder="8 ספרות"></div>
       <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn text" id="uwX">ביטול</button><button class="btn fill" id="uwGo">צור קוד</button></div>`;
     $("uwX").onclick=close;
@@ -2647,7 +2672,7 @@ function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
   // 2. connect
   const step2=async()=>{
     box().innerHTML=head(1,"חיבור לטלפון")+`
-      <ol class="webhow"><li>הטלפון מחובר בכבל למחשב הזה.</li><li>לוחצים "התחבר" ובוחרים את הטלפון ברשימה שהדפדפן פותח.</li><li>בטלפון קופצת הודעה "לאפשר ניפוי באגים ב-USB?": מסמנים "אפשר תמיד" ולוחצים "אישור".</li></ol>
+      <ol class="webhow"><li>הטלפון מחובר בכבל למחשב הזה.</li>${viaNet?'<li><b>פותחים את קיידרואיד בטלפון</b> (אם הוא כבר פתוח: יוצאים ונכנסים שוב) ומחכים שיופיע "החיבור למתקין פתוח".</li>':""}<li>לוחצים "התחבר" ובוחרים את הטלפון ברשימה שהדפדפן פותח.</li><li>בטלפון קופצת הודעה "לאפשר ניפוי באגים ב-USB?": מסמנים "אפשר תמיד" ולוחצים "אישור".</li></ol>
       ${usbOk()?"":`<div class="note warn">הדפדפן הזה לא יכול להתחבר לטלפון בכבל. צריך Chrome או Edge במחשב.</div>`}
       <div id="uwMsg" class="muted" style="min-height:22px"></div>
       <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn text" id="uwX">ביטול</button><button class="btn fill" id="uwGo" ${usbOk()?"":"disabled"}>התחבר</button></div>`;
@@ -2665,9 +2690,10 @@ function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
       }catch(e){ console.error(e); b.disabled=false; $("uwMsg").textContent="";
         const m=String(e&&e.message||e);
         fail(e&&e.busy?"הטלפון תפוס: תוכנה אחרת במחשב מחזיקה אותו (adb, Smart Switch). סגרו אותה, נתקו וחברו ונסו שוב."
-          :/NotFound|No device selected|nodevice/i.test((e&&e.name)+m)?"לא נבחר טלפון. אם הוא לא הופיע ברשימה: ודאו שהקוד הוקלד והטלפון מציג \"החיבור למתקין פתוח\", ונתקו וחברו את הכבל."
-          :/closed/.test(m)?"החיבור בטלפון סגור (הכבל נותק, או שעברו 10 דקות). צריך קוד חדש."
-          :/token/.test(m)?"הטלפון לא קיבל את הקוד הזה. ודאו שהוקלד בדיוק הקוד שמוצג כאן."
+          :/NotFound|No device selected|nodevice/i.test((e&&e.name)+m)?(viaNet?"לא נבחר טלפון. אם הוא לא הופיע ברשימה: פתחו את קיידרואיד בטלפון, ודאו שיש לו אינטרנט ושמופיע \"החיבור למתקין פתוח\", ונסו שוב."
+          :"לא נבחר טלפון. אם הוא לא הופיע ברשימה: ודאו שהקוד הוקלד והטלפון מציג \"החיבור למתקין פתוח\", ונתקו וחברו את הכבל.")
+          :/closed/.test(m)?"החיבור בטלפון סגור (הכבל נותק, או שעבר הזמן). סגרו כאן והתחילו שוב."
+          :/token/.test(m)?viaNet?"הטלפון עוד לא קיבל את הפתיחה. צאו מקיידרואיד בטלפון, פתחו אותו שוב, ונסו שוב.":"הטלפון לא קיבל את הקוד הזה. ודאו שהוקלד בדיוק הקוד שמוצג כאן."
           :/noanswer|app:/.test(m)?"קיידרואיד בטלפון לא ענה. ייתכן שבטלפון גרסה ישנה (צריך 0.9.9.76 ומעלה)."
           :"החיבור נכשל: "+m.slice(0,120)); }
     };
@@ -2688,7 +2714,7 @@ function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
       say("מוריד את הגרסה למחשב…",5);
       const tick=setInterval(()=>{ if(dlPct>0&&dlPct<100) say("מוריד את הגרסה למחשב… "+dlPct+"%",Math.round(dlPct*.45)); },300);
       let apk; try{ apk=(pre&&await pre)||await releaseApk(p=>{ dlPct=p; }); }finally{ clearInterval(tick); }
-      if(st._until-Date.now()<60000) return stop("נשארה פחות מדקה עד שהחיבור בטלפון נסגר. סגרו והתחילו שוב עם קוד חדש. ההורדה למחשב כבר נשמרה, כך שזה יהיה מהיר.");
+      if(st._until-Date.now()<60000) return stop("נשארה פחות מדקה עד שהחיבור בטלפון נסגר. סגרו והתחילו שוב. ההורדה למחשב כבר נשמרה, כך שזה יהיה מהיר.");
       await A.push(adb,"/data/local/tmp/kiydroid.apk",apk.bytes,p=>say("מעתיק לטלפון… "+p+"%",45+Math.round(p*.35)));
       say("מתקין בטלפון… (עד דקה)",85);
       const ins=await A.shell(adb,"pm install -r /data/local/tmp/kiydroid.apk 2>&1; rm -f /data/local/tmp/kiydroid.apk");
@@ -2704,7 +2730,7 @@ function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
         <div class="row" style="justify-content:flex-end"><button class="btn fill" id="uwX">סיום</button></div>`;
       $("uwX").onclick=()=>dlg.close();
     }catch(e){ console.error(e); if(!$("upSub")) return; const m=String(e&&e.message||e);
-      stop(m==="sha"?"הגרסה החדשה עוד עולה לשרת. נסו שוב בעוד כמה דקות.":/fetch|download|http/i.test(m)?"ההורדה למחשב נכשלה. בדקו את האינטרנט במחשב ונסו שוב.":"החיבור לטלפון נקטע. חברו את הכבל שוב והתחילו עם קוד חדש. הגרסה הקודמת ממשיכה לעבוד בטלפון.",/sha|fetch|download|http/i.test(m)); }
+      stop(m==="sha"?"הגרסה החדשה עוד עולה לשרת. נסו שוב בעוד כמה דקות.":/fetch|download|http/i.test(m)?"ההורדה למחשב נכשלה. בדקו את האינטרנט במחשב ונסו שוב.":"החיבור לטלפון נקטע. חברו את הכבל, סגרו כאן והתחילו שוב. הגרסה הקודמת ממשיכה לעבוד בטלפון.",/sha|fetch|download|http/i.test(m)); }
   };
   // 3. edit and apply
   const step3=()=>{
@@ -2743,7 +2769,7 @@ function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
         try{ await usbCmd(A,adb,tok,"close"); }catch(e){}
         done=true; try{ A.close(adb); }catch(e){} adb=null;
         step4(r,!!dev);
-      }catch(e){ console.error(e); b.disabled=false; $("uwMsg").textContent=""; fail(/closed/.test(String(e.message))?"החיבור בטלפון נסגר לפני ההחלה. צריך קוד חדש.":"ההחלה נכשלה: "+String(e.message||e).slice(0,140)); }
+      }catch(e){ console.error(e); b.disabled=false; $("uwMsg").textContent=""; fail(/closed/.test(String(e.message))?"החיבור בטלפון נסגר לפני ההחלה. סגרו כאן והתחילו שוב.":"ההחלה נכשלה: "+String(e.message||e).slice(0,140)); }
     };
   };
   const step4=(r,known)=>{
@@ -2753,7 +2779,7 @@ function usbWizard({d=null,code=null,fid="",upgrade=false}={}){
       <div class="row" style="justify-content:flex-end"><button class="btn fill" id="uwX">סיום</button></div>`;
     $("uwX").onclick=()=>{ dlg.close(); load(); };
   };
-  dlg.onclose=()=>{ if(adb&&!done){ const a=A,x=adb,t=tok; adb=null; (async()=>{ try{ await usbCmd(a,x,t,"close"); }catch(e){} try{ a.close(x); }catch(e){} })(); } dlg.onclose=null; };
+  dlg.onclose=()=>{ if(viaNet&&(mine||done)) usbRemoteEnd(d).catch(()=>{}); if(adb&&!done){ const a=A,x=adb,t=tok; adb=null; (async()=>{ try{ await usbCmd(a,x,t,"close"); }catch(e){} try{ a.close(x); }catch(e){} })(); } dlg.onclose=null; };
   dlg.classList.add("wide"); dlg.addEventListener("close",()=>dlg.classList.remove("wide"),{once:true});
   step1(); dlg.showModal();
 }
