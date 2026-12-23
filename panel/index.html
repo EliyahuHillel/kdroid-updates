@@ -1236,14 +1236,14 @@ function vDevices(v){
   const draw=()=>{
     const q=devSearch.trim();
     const rows=D.devices.filter(d=>{
-      if(q && !(String(d.name).includes(q)||String(d.phone).includes(q)||String(modelOf(d)).toLowerCase().includes(q.toLowerCase()))) return false;
+      if(q && !(String(d.name).includes(q)||String(d.phone).includes(q)||String(modelOf(d)).toLowerCase().includes(q.toLowerCase())||String((borrowerOf(d)||{}).name||"").includes(q)||String((borrowerOf(d)||{}).phone||"").includes(q))) return false;
       if(devFilter==="stale") return isStale(d);
       return devFilter==="all"||d.status===devFilter;
     }).sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1)||(b.createdAt||0)-(a.createdAt||0));
     $("devRows").innerHTML=rows.map(d=>{const st=stateOf(d._id)||{}, pol=parse(d.policy)||{}, iss=issuesOf(d._id), mode=pol.filter_mode||st.filter_mode;
       return `<tr class="click" data-go="${encodeURIComponent(d._id)}">
       <td class="nm"><div class="who2"><span class="av2">${esc(initialsOf(d.name))}</span><span><b>${esc(d.name)}</b>${isReturning(d)?' <span class="pill wait" title="המכשיר הזה כבר היה רשום במערכת בעבר">חוזר</span>':""}${me.role==="owner"&&isLost(d)?' <span class="pill lostpill">אבד</span>':me.role==="owner"&&d.track?' <span class="pill trackpill" title="איתור מיקום פעיל">מיקום</span>':""}
-        ${modelOf(d)?`<span class="sub" dir="auto">${esc(modelOf(d))}</span>`:""}</span></div></td>
+        ${modelOf(d)?`<span class="sub" dir="auto">${esc(modelOf(d))}</span>`:""}${(borrowerOf(d)||{}).name?`<span class="sub" style="color:var(--primary);font-weight:600">אצל ${esc(borrowerOf(d).name)} · <span dir="ltr">${esc(borrowerOf(d).phone)}</span></span>`:""}</span></div></td>
       <td class="num" dir="ltr" style="text-align:right" data-l="טלפון">${esc(d.phone)}</td>${me.role==="owner"?`<td data-l="מתקין">${esc(installerLabel(d.installerId))}</td>`:""}
       <td data-l="מצב">${pill(statusOf(d))}${iss.length?' <span class="pill pending" title="'+esc(iss.map(issueText).join("\n"))+'">⚠ '+(iss.length===1?'בעיה אחת':iss.length+' בעיות')+'</span>':""}</td>
       <td data-l="מסלול">${mode?`<span class="rt">${esc(MODE_NAME[mode]||mode)}</span>`:"—"}</td>
@@ -1476,6 +1476,25 @@ function bindLive(d,resumed){ if(!resumed) setTimeout(()=>liveResume(d),0); cons
 /** lock times: the phone is usable only inside the window (gemach loans); kept on the phone, works offline */
 const schLockedNow=s=>{ if(!s||!s.on) return false; const n=Date.now(); return (s.from&&n<s.from)||(s.until&&n>=s.until); };
 const dtLocal=ms=>{ if(!ms) return ""; const x=new Date(ms); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,16); };
+// a gemach device: its home screen asks who took it (name and phone); the answer comes in the device's report
+const borrowerOf=d=>d.gemach===true?((stateOf(d._id)||{}).borrower||{}):null;
+const telLink=p=>`<a class="num" dir="ltr" href="tel:${esc(String(p||"").replace(/[^0-9+]/g,""))}">${esc(p)}</a>`;
+function loanCard(d,st){
+  if(d.status==="released") return "";
+  const on=d.gemach===true, b=(on&&st&&st.borrower)||null, hist=(b&&b.hist)||[];
+  return `<section class="card" id="loanCard"><div class="hd">${icon("users")}<h2>מכשיר של גמ"ח</h2>${on?(b&&b.name?'<span class="pill wait">מושאל</span>':b?'<span class="pill active">בגמ"ח</span>':'<span class="pill">ממתין לטלפון</span>'):""}</div><div class="bd">
+    <div class="swrow"><div><b>מסך "מי לקח את המכשיר"</b><div class="muted" style="font-size:13.5px">במסך הבית של קיידרואיד ממלאים שם וטלפון של מי שלקח, וזה מופיע כאן.</div></div>
+      <label class="toggle"><input type="checkbox" id="loanOn" ${on?"checked":""} aria-label="מכשיר של גמח"><i></i></label></div>
+    ${on?(b&&b.name?`<div class="note info" style="margin-top:12px"><b style="font-size:16px">${esc(b.name)}</b> · ${telLink(b.phone)}<div class="muted" style="font-size:13px">מ-${when(b.at)}</div></div>`
+      :b?`<div class="note ok" style="margin-top:12px">אף אחד לא רשום כרגע${b.changedAt?" (הוחזר "+when(b.changedAt)+")":""}.</div>`
+      :'<div class="note info" style="margin-top:12px">המסך יופיע בטלפון בחיבור הבא שלו (עד 15 דקות), או מיד כשפותחים בו את קיידרואיד. דורש גרסה 0.9.9.89 ומעלה.</div>'):""}
+    ${hist.length?`<details class="gd" style="margin-top:12px"><summary>מי לקח קודם (${hist.length})</summary><div>${hist.map(h=>`<div style="padding:8px 0;border-top:1px solid var(--outline-v)"><b>${esc(h.name)}</b> · ${telLink(h.phone)}<div class="muted" style="font-size:13px">${when(h.at)} עד ${when(h.to)}</div></div>`).join("")}</div></details>`:""}</div></section>`;
+}
+function bindLoan(d){
+  if($("loanOn")) $("loanOn").onchange=async e=>{ const on=e.target.checked; e.target.disabled=true;
+    try{ await commit([{set:"devices/"+d._id,data:{gemach:on},mask:["gemach"]},audit(d._id,on?"gemach_on":"gemach_off","")]); d.gemach=on; toast(on?"סומן כמכשיר של גמ\"ח":"הסימון בוטל"); load(); }
+    catch(x){ e.target.checked=!on; e.target.disabled=false; toast("השמירה נכשלה"); } };
+}
 // apps the owner opened to the internet on one device (only the owner: the rules refuse anyone else)
 const OPEN_MODE={full:"פתוח לגמרי",filtered:"דרך הסינון"};
 function openCard(d){
@@ -1643,7 +1662,7 @@ function vDevice(id){
         ${d.lockedAt?`<dt>ננעל בהתקנה</dt><dd>${when(d.lockedAt)}</dd>`:""}
         ${d.fid?`<dt>הותקן מקובץ</dt><dd class="num">${esc(d.fid)}</dd>`:""}
         <dt>נראה לאחרונה</dt><dd>${ago(lastSeen(id))}</dd>
-      </dl></div></section>${managedCard(st)}`,
+      </dl></div></section>${loanCard(d,st)}${managedCard(st)}`,
     emergency:()=>`<section class="card narrow"><div class="hd">${icon("key")}<h2>קוד חירום</h2></div><div class="bd">
         <p class="muted" style="margin-top:0">כשאין למכשיר אינטרנט: המשתמש פותח בקיידרואיד "קוד חירום" ומקריא לכם את המספר שמופיע אצלו. הקוד שתקבלו כאן עובד פעם אחת, רק במכשיר הזה.</p>
         <div class="field"><label class="f" for="chal">המספר מהמכשיר</label><input type="text" id="chal" inputmode="numeric" dir="ltr" placeholder="8 ספרות" class="num"></div>
@@ -1716,7 +1735,7 @@ function vDevice(id){
     commit([audit(id,"emergency_code",EMERG.find(x=>x[0]===act)[1])]).catch(()=>{});
   };
   if($("msgBlk")) $("msgBlk").onchange=()=>setMsgBlock(id,()=>vDevice(id));
-  bindOpen(d); bindUsbRemote(d);
+  bindOpen(d); bindUsbRemote(d); bindLoan(d);
   if($("reassignBtn")) $("reassignBtn").onclick=async()=>{
     const to=$("reassign").value; if(to===d.installerId) return;
     try{ await reassign(d,to); toast("המכשיר הועבר"); load(); }catch(e){ toast("ההעברה נכשלה"); }
@@ -1754,7 +1773,7 @@ function sensBlock(pol,apps){
   return `<div class="note warn" style="margin-top:6px">השבתת אפליקציות מערכת עשויה לגרום לתקלות במכשיר. לא מומלץ להוסיף אפליקציות מעבר לרשימה שנבחרה מראש.</div>
   <div class="applist">${apps.map(a=>`<label><input type="checkbox" data-app="${esc(a.p)}" ${on.has(a.p)?"checked":""}>${appIcon(a)}<span>${esc(a.l)}<small>${esc(a.p)}</small></span></label>`).join("")}</div>`;
 }
-const AUDIT={open_apps:"אינטרנט לאפליקציות",msg_blocked:"חסימת פניות",msg_unblocked:"ביטול חסימת פניות",policy_saved:"עדכון מסלול והגדרות",activated:"הפעלת הסינון",released:"שחרור המכשיר",request_rejected:"דחיית בקשה",emergency_code:"יצירת קוד חירום",reassigned:"העברה למתקין",deleted:"מחיקה",permission:"שינוי הרשאת מתקין",install_file:"הורדת קובץ התקנה",offline_code:"קוד חירום בלי אינטרנט",track_on:"הפעלת איתור",track_off:"כיבוי איתור",lost_on:"סימון כאבד ונעילה",lost_off:"שחרור מצב אבד",usb_open:"פתיחת עדכון בכבל",usb_remote:"ניפוי באגים מרחוק",usb_update:"עדכון בכבל"};
+const AUDIT={gemach_on:"סימון כמכשיר גמ\"ח",gemach_off:"ביטול סימון גמ\"ח",open_apps:"אינטרנט לאפליקציות",msg_blocked:"חסימת פניות",msg_unblocked:"ביטול חסימת פניות",policy_saved:"עדכון מסלול והגדרות",activated:"הפעלת הסינון",released:"שחרור המכשיר",request_rejected:"דחיית בקשה",emergency_code:"יצירת קוד חירום",reassigned:"העברה למתקין",deleted:"מחיקה",permission:"שינוי הרשאת מתקין",install_file:"הורדת קובץ התקנה",offline_code:"קוד חירום בלי אינטרנט",track_on:"הפעלת איתור",track_off:"כיבוי איתור",lost_on:"סימון כאבד ונעילה",lost_off:"שחרור מצב אבד",usb_open:"פתיחת עדכון בכבל",usb_remote:"ניפוי באגים מרחוק",usb_update:"עדכון בכבל"};
 const auditText = a => (AUDIT[a.action]||a.action)+(a.detail?": "+a.detail:"");
 const policySummary = p => (MODE_NAME[p.filter_mode]||"")+" · "+SETTINGS.filter(([k])=>p.settings[k]).length+" הגבלות";
 

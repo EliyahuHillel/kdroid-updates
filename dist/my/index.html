@@ -250,7 +250,17 @@ function statusTab(d,st){
       <dt>גרסה</dt><dd><span class="num">${esc(v||"—")}</span> ${newer?`<span class="pill warn">יש גרסה חדשה: ${esc(LATEST)}</span>`:v?'<span class="pill ok">מעודכן</span>':""}</dd>
       <dt>מתקין</dt><dd>${esc(d.installerName||"מוקד קיידרואיד")}${d.installerPhone?` · <span dir="ltr">${esc(d.installerPhone)}</span>`:""}</dd></dl>
     ${newer?'<p class="muted" style="font-size:13px;margin:12px 0 0">הגרסה החדשה מתעדכנת לבד כשיש לטלפון אינטרנט. אפשר גם בטלפון: קיידרואיד ← תפריט ← כלים ← בדוק עדכונים.</p>':""}
-    <p class="muted" style="font-size:13px;margin:12px 0 0">שינוי מסלול או הגבלות נעשה רק דרך המתקין.</p>`;
+    <p class="muted" style="font-size:13px;margin:12px 0 0">שינוי מסלול או הגבלות נעשה רק דרך המתקין.</p>${loanBox(d,st)}`;
+}
+/** a gemach device: the phone's home screen asks who took it; the name and phone show here */
+function loanBox(d,st){
+  if(d.status==="released") return "";
+  const on=d.gemach===true, b=(on&&st.borrower)||null, hist=(b&&b.hist)||[], tel=p=>`<a dir="ltr" href="tel:${esc(String(p||"").replace(/[^0-9+]/g,""))}">${esc(p)}</a>`;
+  return `<div style="border-top:1px solid var(--line,#dfe5e1);margin-top:16px;padding-top:14px"><b>מכשיר של גמ"ח</b>
+    ${!on?`<p class="muted" style="font-size:13.5px;margin:4px 0 10px">מסמנים את המכשיר כמכשיר של גמ"ח, ובמסך הבית שלו ממלאים שם וטלפון של מי שלוקח אותו. הפרטים מופיעים כאן.</p><button class="btn tonal sm" data-act="gemOn">סימון כמכשיר של גמ"ח</button>`
+    :`${b&&b.name?`<div class="note"><b>נמצא אצל ${esc(b.name)}</b> · ${tel(b.phone)}<div class="muted" style="font-size:13px">מ-${when(b.at)}</div></div>`:b?'<div class="note ok">אף אחד לא רשום כרגע.</div>':'<div class="note">המסך יופיע בטלפון בחיבור הבא שלו, תוך 15 דקות לכל היותר. דורש גרסה 0.9.9.89.</div>'}
+      ${hist.length?`<details style="margin:8px 0"><summary>מי לקח קודם (${hist.length})</summary>${hist.map(h=>`<div style="padding:6px 0">${esc(h.name)} · ${tel(h.phone)}<div class="muted" style="font-size:12.5px">${when(h.at)} עד ${when(h.to)}</div></div>`).join("")}</details>`:""}
+      <button class="btn text sm" data-act="gemOff">ביטול הסימון</button>`}</div>`;
 }
 function locTab(d){
   if(!d.track) return `<p style="margin-top:0">שיתוף המיקום כבוי במכשיר הזה.</p>
@@ -302,6 +312,8 @@ async function act(d,a,b){
   const id=d._id, lost=parse(d.lost)||{};
   if(a==="trackOn") return confirmDlg("הפעלת שיתוף מיקום","המכשיר ישלח את המיקום שלו כל 30 דקות, ותוכלו לראות אותו גם בזמן אמת. בטלפון תופיע הודעה קבועה שהמיקום משותף.","הפעלה",()=>setFields(id,{track:true}));
   if(a==="trackOff") return confirmDlg("כיבוי שיתוף המיקום","המכשיר יפסיק לשלוח את המיקום שלו.","כיבוי",()=>setFields(id,{track:false}));
+  if(a==="gemOn"||a==="gemOff"){ const on=a==="gemOn"; b.disabled=true;
+    try{ await setFields(id,{gemach:on}); d.gemach=on; toast(on?"המכשיר סומן כמכשיר של גמ\"ח":"הסימון בוטל"); load(); }catch(e){ toast("השמירה נכשלה"); b.disabled=false; } return; }
   if(a==="live") return LIVE&&LIVE.id===id?liveStop(true):liveStart(d);
   if(a==="lostOn"){ const dlg=$("dlg");
     $("dlgIn").innerHTML=`<h3>נעילת המכשיר</h3><p class="muted">הטלפון יינעל על מסך אחד: ההודעות שלכם, כפתור התקשרות אליכם ומספרי חירום. שום דבר אחר לא ייפתח עד שתשחררו.</p>
