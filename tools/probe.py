@@ -12,7 +12,21 @@ VOICE = re.compile(rb"[\x20-\x7e]{0,60}(?:tts|voice_?prompt|prompts?/|TextToSpee
 OTHER = re.compile(rb"https?://[A-Za-z0-9.-]+\.[a-z]{2,}[\x21-\x7e]{0,80}")
 
 
+WORDS = re.compile(rb"dexter|(?<![A-Za-z])wig(?![A-Za-z])|tts_?gateway|ttsgw|VoiceServer|voice_server|gateway", re.I)
+STR = re.compile(rb"[\x20-\x7e]{4,300}")
+
+
+def near(data, where, out):
+    """the strings around each mention (what the address is used for)"""
+    if not re.search(rb"dexter|ttsgw|tts_?gateway|VoiceServer|(?<![A-Za-z])wig(?![A-Za-z])", data, re.I): return
+    st = [x.decode("ascii", "ignore") for x in STR.findall(data)]
+    for i, t in enumerate(st):
+        if re.search(r"dexter|ttsgw|tts_?gateway|VoiceServer|voice_server|(?<![A-Za-z])wig(?![A-Za-z])", t, re.I) and len(out["near"]) < 120:
+            out["near"].append({"in": where, "s": [x[:200] for x in st[max(0, i - 4):i + 5]]})
+
+
 def scan(data, where, out):
+    near(data, where, out)
     for tag, d in (("", data), ("u16", data.replace(b"\x00", b"") if where.endswith((".arsc", ".xml")) else b"")):
         for h in HOST.findall(d): out["waze"].setdefault(h.decode("ascii", "ignore"), where)
         for h in OTHER.findall(d):
@@ -31,7 +45,7 @@ def walk(z, prefix, out):
         scan(b, prefix + n, out)
 
 
-out = {"checkedAt": time.time(), "pkg": PKG, "waze": {}, "voice_urls": {}, "voice": {}}
+out = {"checkedAt": time.time(), "pkg": PKG, "waze": {}, "voice_urls": {}, "voice": {}, "near": []}
 for kind in ("XAPK", "APK"):
     try:
         data = m.get(f"https://d.apkpure.com/b/{kind}/{PKG}?version=latest", binary=True)
